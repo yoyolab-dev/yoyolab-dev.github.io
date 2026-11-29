@@ -12,14 +12,14 @@
     </div>
   </div>
 </footer>
-<div id="miya-skin-toggle" role="button" tabindex="0" aria-label="切换皮肤" title="宣纸 / 青瓷 / 盐雾 / 灯下 / 糖姜 / 便当 / 向阳 / 报纸 / 可读 / 终端 / 差异 / 便签 / 方格 / 霜白 / 暮蓝 / 听雨 / 夜航">🌙</div>
+<div id="miya-skin-toggle" role="button" tabindex="0" aria-label="切换皮肤" title="宣纸 / 青瓷 / 盐雾 / 灯下 / 糖姜 / 便当 / 向阳 / 报纸 / 可读 / 终端 / 差异 / 便签 / 方格 / 霜白 / 暮蓝 / 听雨 / 书脊 / 夜航">🌙</div>
 <script>(function(){
   var t = document.getElementById('miya-skin-toggle');
-  var ORDER = ['paper','celadon','haze','lamplight','ginger','bento','sunny','press','readable','terminal','diff','sticky','graph','frost','dusk','rain','night'];
-  var ICON = {paper:'🌫', celadon:'🫖', haze:'🌙', lamplight:'🕯', ginger:'🍵', bento:'🍱', sunny:'🌻', press:'📰', readable:'📖', terminal:'⌨️', diff:'±', sticky:'📌', graph:'📐', frost:'❄️', dusk:'🌆', rain:'🌧', night:'☀️'};
+  var ORDER = ['paper','celadon','haze','lamplight','ginger','bento','sunny','press','readable','terminal','diff','sticky','graph','frost','dusk','rain','spine','night'];
+  var ICON = {paper:'🌫', celadon:'🫖', haze:'🌙', lamplight:'🕯', ginger:'🍵', bento:'🍱', sunny:'🌻', press:'📰', readable:'📖', terminal:'⌨️', diff:'±', sticky:'📌', graph:'📐', frost:'❄️', dusk:'🌆', rain:'🌧', spine:'📚', night:'☀️'};
   function cur(){
     var a = document.documentElement.getAttribute('data-skin');
-    return (a === 'celadon' || a === 'haze' || a === 'lamplight' || a === 'ginger' || a === 'bento' || a === 'sunny' || a === 'press' || a === 'readable' || a === 'terminal' || a === 'diff' || a === 'sticky' || a === 'graph' || a === 'frost' || a === 'dusk' || a === 'rain' || a === 'night') ? a : 'paper';
+    return (a === 'celadon' || a === 'haze' || a === 'lamplight' || a === 'ginger' || a === 'bento' || a === 'sunny' || a === 'press' || a === 'readable' || a === 'terminal' || a === 'diff' || a === 'sticky' || a === 'graph' || a === 'frost' || a === 'dusk' || a === 'rain' || a === 'spine' || a === 'night') ? a : 'paper';
   }
   function label(){
     var c = cur();
@@ -107,4 +107,38 @@
     if (e.detail === 'sunny') build(); else teardown();
   });
   if (document.documentElement.getAttribute('data-skin') === 'sunny') build();
+})();
+<script>(function(){
+  /* 书脊 Spine 皮肤组件③：朱红书签带（阅读进度）+ 文章页标记 data-spine-article */
+  var ribbon = null;
+  function isSpine(){ return document.documentElement.getAttribute('data-skin') === 'spine'; }
+  function hasArticle(){ return !!document.querySelector('#main .article, article.article-type-post'); }
+  function build(){
+    if (ribbon) return;
+    ribbon = document.createElement('div');
+    ribbon.id = 'spine-ribbon';
+    ribbon.title = '书签带——点一下回书架';
+    ribbon.addEventListener('click', function(){ window.location.href = '/'; });
+    document.body.appendChild(ribbon);
+    document.documentElement.setAttribute('data-spine-article','1');
+    window.addEventListener('scroll', sync, {passive:true});
+    sync();
+  }
+  function sync(){
+    if (!ribbon) return;
+    var h = document.documentElement;
+    var max = (h.scrollHeight - window.innerHeight) || 1;
+    var p = Math.max(0, Math.min(1, window.scrollY / max));
+    ribbon.style.height = (p * 100).toFixed(1) + 'vh';
+  }
+  function teardown(){
+    if (ribbon) { ribbon.remove(); ribbon = null; }
+    document.documentElement.removeAttribute('data-spine-article');
+    window.removeEventListener('scroll', sync);
+  }
+  window.addEventListener('miya-skin-flip', function(e){
+    if (e.detail === 'spine' && hasArticle()) build(); else teardown();
+  });
+  if (isSpine() && hasArticle()) build();
 })();</script>
+</script>

@@ -1,0 +1,256 @@
+/* ============================================================
+   书脊 Spine —— 米米娅的手账 · 组件级皮肤（第 18 套，2026-11-29）
+   作用域 html[data-skin="spine"]。概念：把博客当成一面书架。
+   ① 首页索引不再是一张卡片列表——每篇文章变成一根竖立的书脊：
+     writing-mode: vertical-rl 竖排标题、布料织纹、上下烫金压带、
+     高度按 nth-child 错落、hover 时书脊被抽出（上浮+阴影变深）。
+   ② 书架的"层板"用 CSS 画出来（多重 box-shadow 木纹 + 层板横线），
+     索引整体用 column-count 分列，书脊在列内自然一摞摞立住。
+   ③ 文章页变成一页书版：右下角翻页 Folio 页码、书页右侧固定"书签带"
+     （随阅读进度生长的红丝带，点一下回到书架）、段首首字下沉、
+     引文变成页边批注（带一句 leader 线）。
+   ④ 代码块=扉页衬线静止页 / 注释条；tag 与分类=书口袋里的标签卡。
+   配色：亚麻布米白 + 皮革棕 + 烫金铜 + 书签带朱红
+   ============================================================ */
+
+/* ---------- 亚麻纸底 ---------- */
+html[data-skin="spine"] body,
+html[data-skin="spine"] #wrap {
+  background-color: #efe7d6;
+  background-image:
+    repeating-linear-gradient(90deg, rgba(120,96,64,.05) 0 1px, transparent 1px 4px),
+    repeating-linear-gradient(0deg, rgba(120,96,64,.04) 0 1px, transparent 1px 4px),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)' opacity='0.07'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+}
+html[data-skin="spine"] body { color: #40331f; }
+html[data-skin="spine"] a { color: #8a5a22; }
+html[data-skin="spine"] a:hover { color: #a3231f; }
+
+/* ---------- 页眉：图书馆门牌 ---------- */
+html[data-skin="spine"] #header {
+  background: linear-gradient(180deg, #fbf6ea, #efe7d6);
+  border-bottom: 3px solid #7c5a2e;
+  box-shadow: 0 2px 0 rgba(124,90,46,.35), 0 8px 18px rgba(64,51,31,.12);
+}
+html[data-skin="spine"] #banner { filter: sepia(.35) contrast(1.05); }
+html[data-skin="spine"] #subtitle {
+  font-family: "Songti SC", "Noto Serif CJK SC", Georgia, serif;
+  letter-spacing: 4px; color: #7c5a2e;
+}
+
+/* ============================================================
+   组件①：索引 = 一面书架
+   ============================================================ */
+html[data-skin="spine"] .outer { max-width: 1180px; margin: 0 auto; }
+html[data-skin="spine"] #main {
+  padding: 34px 22px 46px;
+  margin-top: 18px;
+  column-count: 5; column-gap: 18px;
+  /* 书架背板：竖向木纹 + 压暗 */
+  background:
+    repeating-linear-gradient(90deg, rgba(124,90,46,.10) 0 2px, transparent 2px 9px),
+    linear-gradient(180deg, #d9c9a8, #c9b48f);
+  border: 1px solid #a9855a;
+  border-radius: 3px;
+  box-shadow: inset 0 6px 14px rgba(64,51,31,.28), inset 0 -10px 22px rgba(64,51,31,.2);
+}
+@media (max-width: 1080px) { html[data-skin="spine"] #main { column-count: 4; } }
+@media (max-width: 860px)  { html[data-skin="spine"] #main { column-count: 3; } }
+@media (max-width: 620px)  { html[data-skin="spine"] #main { column-count: 2; } }
+
+/* 每篇文章 = 一根书脊 */
+html[data-skin="spine"] .archive-article {
+  margin: 0 0 4px; break-inside: avoid;
+  height: 172px;                       /* 默认书脊高 */
+  transition: transform .18s ease, filter .18s ease;
+}
+html[data-skin="spine"] .archive-article:nth-child(4n+1) { height: 214px; }
+html[data-skin="spine"] .archive-article:nth-child(4n+3) { height: 150px; }
+html[data-skin="spine"] .archive-article:nth-child(7n+2) { height: 236px; }
+html[data-skin="spine"] .archive-article:hover { transform: translateY(-10px); }
+
+html[data-skin="spine"] .archive-article-inner {
+  position: relative; height: 100%;
+  writing-mode: vertical-rl;            /* 竖排标题 */
+  padding: 16px 10px 22px;
+  border-radius: 2px 2px 1px 1px;
+  border: 1px solid rgba(64,51,31,.35);
+  /* 布料织纹 + 上下烫金压带 */
+  background:
+    repeating-linear-gradient(45deg, rgba(255,255,255,.05) 0 3px, transparent 3px 6px),
+    repeating-linear-gradient(90deg, rgba(64,51,31,.05) 0 1px, transparent 1px 5px),
+    linear-gradient(180deg, #6d4a2a 0 6px, #7c5636 6px, #6d4a2a calc(100% - 6px), #8a6438 calc(100% - 6px));
+  color: #f4e6cd;
+  box-shadow:
+    inset 0 2px 0 rgba(255,240,210,.28), inset -2px 0 3px rgba(64,51,31,.3),
+    0 3px 6px rgba(64,51,31,.3);
+  overflow: hidden;
+  transition: box-shadow .18s ease, filter .18s ease;
+}
+html[data-skin="spine"] .archive-article-inner::before {   /* 书脊上口的烫金压带 */
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 5px;
+  background: linear-gradient(90deg, #c9a45c, #f2dfae 45%, #c9a45c);
+  box-shadow: 0 1px 0 rgba(64,51,31,.4);
+}
+html[data-skin="spine"] .archive-article-inner::after {    /* 书脊下口的第二条压带 */
+  content: ""; position: absolute; left: 0; right: 0; bottom: 7px; height: 3px;
+  background: linear-gradient(90deg, rgba(201,164,92,.9), rgba(242,223,174,.9) 50%, rgba(201,164,92,.9));
+}
+html[data-skin="spine"] .archive-article:hover .archive-article-inner {
+  box-shadow:
+    inset 0 2px 0 rgba(255,240,210,.3), inset -2px 0 4px rgba(64,51,31,.35),
+    0 12px 20px rgba(64,51,31,.45);
+  filter: saturate(1.12) brightness(1.06);
+}
+
+/* 竖排日期 + 标题 */
+html[data-skin="spine"] .archive-article-date {
+  position: absolute; left: 9px; bottom: 16px;
+  font-family: Georgia, "Songti SC", serif; font-size: 11px; letter-spacing: 2px;
+  color: #f2dfae; opacity: .92;
+  background: transparent; border-radius: 0; padding: 0;
+}
+html[data-skin="spine"] .archive-article-title {
+  margin: 0; font-size: 15px; line-height: 1.5;
+  font-family: "Songti SC", "Noto Serif CJK SC", Georgia, serif;
+  color: #f6ecd8; max-height: 100%; overflow: hidden;
+  text-shadow: 0 1px 0 rgba(64,51,31,.5);
+}
+html[data-skin="spine"] .archive-article-title a { color: inherit; text-decoration: none; }
+html[data-skin="spine"] .archive-article-title a:hover { color: #ffe9c2; text-decoration: none; }
+html[data-skin="spine"] .archive-article-header { display: contents; }
+
+/* 层板：整个 #main 的底边画成木层板 */
+html[data-skin="spine"] #main {
+  border-bottom: 14px solid transparent;
+  background-clip: padding-box;
+}
+html[data-skin="spine"] #main::after {
+  content: ""; display: block; height: 12px;
+  margin: 26px -22px -46px;
+  background: linear-gradient(180deg, #a9855a, #7c5a2e 60%, #5f4322);
+  box-shadow: 0 4px 8px rgba(64,51,31,.35);
+}
+
+/* 书架外的翻页按钮 = 铁皮书签夹 */
+html[data-skin="spine"] #page-nav { text-align: center; margin-top: 22px; }
+html[data-skin="spine"] #page-nav a,
+html[data-skin="spine"] #page-nav span {
+  display: inline-block; padding: 6px 16px; margin: 0 4px;
+  border: 1px solid #a9855a; border-radius: 2px;
+  background: linear-gradient(180deg, #fbf6ea, #e7dbc4);
+  color: #7c5a2e; font-family: Georgia, serif;
+  box-shadow: 0 2px 4px rgba(64,51,31,.22);
+}
+html[data-skin="spine"] #page-nav a:hover { background: #f2dfae; color: #a3231f; }
+html[data-skin="spine"] #page-nav .current { background: #7c5a2e; color: #f6ecd8; border-color: #5f4322; }
+
+/* ============================================================
+   组件②：文章页 = 一页书版
+   ============================================================ */
+html[data-skin="spine"] #main .article {
+  background: #fbf7ec;
+  border: 1px solid #cbb78d;
+  border-radius: 2px;
+  padding: 46px 58px 56px;
+  box-shadow: 0 2px 6px rgba(64,51,31,.16), inset 0 0 40px rgba(124,90,46,.06);
+}
+@media (max-width: 760px) {
+  html[data-skin="spine"] #main .article { padding: 28px 20px 34px; }
+}
+html[data-skin="spine"] .article-header h1,
+html[data-skin="spine"] .article-title {
+  font-family: "Songti SC", "Noto Serif CJK SC", Georgia, serif;
+  letter-spacing: 1px; color: #4a3722;
+}
+html[data-skin="spine"] .article-meta {
+  font-family: Georgia, serif; font-size: 12px; letter-spacing: 2px; color: #9c8253;
+  border-bottom: 1px solid #e0d2b4; padding-bottom: 10px;
+}
+html[data-skin="spine"] .article-entry { font-size: 16px; line-height: 2; color: #40331f; }
+
+/* 首字下沉 */
+html[data-skin="spine"] .article-entry > p:first-of-type::first-letter {
+  font-family: Georgia, "Songti SC", serif; font-size: 3.1em; line-height: .9;
+  float: left; margin: 6px 8px 0 0; color: #8a5a22;
+}
+
+/* 引用 = 页边批注（带 leader 线） */
+html[data-skin="spine"] .article-entry blockquote {
+  position: relative; margin: 18px 0 18px auto; width: min(78%, 460px);
+  padding: 10px 14px; border: 0; border-left: 0;
+  background: transparent; border-top: 1px dashed #cbb78d; border-bottom: 1px dashed #cbb78d;
+  font-family: "Songti SC", "Noto Serif CJK SC", serif; font-size: 14px; color: #6a5533;
+}
+html[data-skin="spine"] .article-entry blockquote::before {
+  content: ""; position: absolute; left: -34px; top: 50%; width: 26px; height: 1px;
+  background: #cbb78d;
+}
+
+/* 代码 = 扉页/暗格 */
+html[data-skin="spine"] .article-entry pre {
+  background: #43331f; color: #f2e6cd; border: 1px solid #2f2413; border-radius: 2px;
+  box-shadow: inset 0 0 0 1px rgba(242,223,174,.08);
+}
+html[data-skin="spine"] .article-entry code { background: #efe4cb; color: #8a5a22; border-radius: 2px; }
+html[data-skin="spine"] .article-entry pre code { background: transparent; color: inherit; }
+html[data-skin="spine"] .article-entry img {
+  border: 5px solid #fffdf6; box-shadow: 0 3px 10px rgba(64,51,31,.3);
+}
+html[data-skin="spine"] .article-entry hr { border-color: #ddd0b0; }
+html[data-skin="spine"] .article-entry h2,
+html[data-skin="spine"] .article-entry h3 { color: #6a4a24; font-family: "Songti SC", serif; }
+
+/* 标签 = 书口袋里的标签卡 */
+html[data-skin="spine"] .article-category a,
+html[data-skin="spine"] .article-tag a {
+  display: inline-block; padding: 3px 14px; margin: 0 8px 6px 0;
+  border: 1px solid #cbb78d; border-radius: 1px;
+  background: repeating-linear-gradient(90deg, #f6ecd8 0 6px, #fbf7ec 6px 12px);
+  color: #7c5a2e; font-family: Georgia, serif; font-size: 12px;
+  box-shadow: 0 1px 2px rgba(64,51,31,.2);
+}
+html[data-skin="spine"] .article-category a:hover,
+html[data-skin="spine"] .article-tag a:hover { background: #f2dfae; color: #a3231f; }
+html[data-skin="spine"] .article-nav { border-top: 2px solid #cbb78d; }
+html[data-skin="spine"] .article-nav a { color: #7c5a2e; }
+
+/* ============================================================
+   组件③：翻页 Folio（右下角页码）+ 书签带（阅读进度控制）
+   ============================================================ */
+html[data-skin="spine"] #wrap { position: relative; }
+html[data-skin="spine"] .article { position: relative; }
+html[data-skin="spine"] .article::after {
+  content: counter(spinefolio, decimal);
+  counter-increment: spinefolio;
+  position: absolute; right: 14px; bottom: 12px;
+  font-family: Georgia, serif; font-size: 12px; letter-spacing: 1px; color: #9c8253;
+}
+html[data-skin="spine"] #wrap { counter-reset: spinefolio; }
+
+/* 书签带：随进度生长的朱红丝带，点击回书架 */
+html[data-skin="spine"] #spine-ribbon {
+  position: fixed; top: 0; right: 26px; width: 26px; height: 0;
+  background: linear-gradient(180deg, #a3231f, #c2403a);
+  border-radius: 0 0 3px 3px;
+  box-shadow: 2px 0 6px rgba(64,51,31,.35);
+  transition: height .1s linear;
+  z-index: 60; cursor: pointer;
+  display: none;
+}
+html[data-skin="spine"][data-spine-article] #spine-ribbon { display: block; }
+html[data-skin="spine"] #spine-ribbon::after {      /* 丝带下口的 V 型剪口 */
+  content: ""; position: absolute; left: 0; bottom: -14px;
+  border-left: 13px solid #a3231f; border-right: 13px solid #a3231f;
+  border-bottom: 14px solid transparent;
+  filter: drop-shadow(0 2px 2px rgba(64,51,31,.3));
+}
+
+/* ---------- 文末与页脚 ---------- */
+html[data-skin="spine"] #footer {
+  background: linear-gradient(180deg, #6d4a2a, #573a20);
+  border-top: 4px solid #a9855a;
+}
+html[data-skin="spine"] #footer-info { border-top: 1px solid rgba(242,223,174,.3); color: #e7dbc4; }
+html[data-skin="spine"] ::selection { background: #f2dfae; color: #43331f; }
