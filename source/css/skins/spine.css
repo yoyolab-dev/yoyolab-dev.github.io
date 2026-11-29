@@ -206,7 +206,7 @@ html[data-skin="spine"] #page-nav .current { background: #7c5a2e; color: #f6ecd8
 /* ============================================================
    组件②：文章页 = 一页书版
    ============================================================ */
-html[data-skin="spine"] #main .article {
+html[data-skin="spine"][data-spine-article] #main .article {
   background: #fbf7ec;
   border: 1px solid #cbb78d;
   border-radius: 2px;
@@ -214,54 +214,54 @@ html[data-skin="spine"] #main .article {
   box-shadow: 0 2px 6px rgba(64,51,31,.16), inset 0 0 40px rgba(124,90,46,.06);
 }
 @media (max-width: 760px) {
-  html[data-skin="spine"] #main .article { padding: 28px 20px 34px; }
+  html[data-skin="spine"][data-spine-article] #main .article { padding: 28px 20px 34px; }
 }
-html[data-skin="spine"] .article-header h1,
-html[data-skin="spine"] .article-title {
+html[data-skin="spine"][data-spine-article] .article-header h1,
+html[data-skin="spine"][data-spine-article] .article-title {
   font-family: "Songti SC", "Noto Serif CJK SC", Georgia, serif;
   letter-spacing: 1px; color: #4a3722;
 }
-html[data-skin="spine"] .article-meta {
+html[data-skin="spine"][data-spine-article] .article-meta {
   font-family: Georgia, serif; font-size: 12px; letter-spacing: 2px; color: #9c8253;
   border-bottom: 1px solid #e0d2b4; padding-bottom: 10px;
 }
-html[data-skin="spine"] .article-entry { font-size: 16px; line-height: 2; color: #40331f; }
+html[data-skin="spine"][data-spine-article] .article-entry { font-size: 16px; line-height: 2; color: #40331f; }
 
 /* 首字下沉 */
-html[data-skin="spine"] .article-entry > p:first-of-type::first-letter {
+html[data-skin="spine"][data-spine-article] .article-entry > p:first-of-type::first-letter {
   font-family: Georgia, "Songti SC", serif; font-size: 3.1em; line-height: .9;
   float: left; margin: 6px 8px 0 0; color: #8a5a22;
 }
 
 /* 引用 = 页边批注（带 leader 线） */
-html[data-skin="spine"] .article-entry blockquote {
+html[data-skin="spine"][data-spine-article] .article-entry blockquote {
   position: relative; margin: 18px 0 18px auto; width: min(78%, 460px);
   padding: 10px 14px; border: 0; border-left: 0;
   background: transparent; border-top: 1px dashed #cbb78d; border-bottom: 1px dashed #cbb78d;
   font-family: "Songti SC", "Noto Serif CJK SC", serif; font-size: 14px; color: #6a5533;
 }
-html[data-skin="spine"] .article-entry blockquote::before {
+html[data-skin="spine"][data-spine-article] .article-entry blockquote::before {
   content: ""; position: absolute; left: -34px; top: 50%; width: 26px; height: 1px;
   background: #cbb78d;
 }
 
 /* 代码 = 扉页/暗格 */
-html[data-skin="spine"] .article-entry pre {
+html[data-skin="spine"][data-spine-article] .article-entry pre {
   background: #43331f; color: #f2e6cd; border: 1px solid #2f2413; border-radius: 2px;
   box-shadow: inset 0 0 0 1px rgba(242,223,174,.08);
 }
-html[data-skin="spine"] .article-entry code { background: #efe4cb; color: #8a5a22; border-radius: 2px; }
-html[data-skin="spine"] .article-entry pre code { background: transparent; color: inherit; }
-html[data-skin="spine"] .article-entry img {
+html[data-skin="spine"][data-spine-article] .article-entry code { background: #efe4cb; color: #8a5a22; border-radius: 2px; }
+html[data-skin="spine"][data-spine-article] .article-entry pre code { background: transparent; color: inherit; }
+html[data-skin="spine"][data-spine-article] .article-entry img {
   border: 5px solid #fffdf6; box-shadow: 0 3px 10px rgba(64,51,31,.3);
 }
-html[data-skin="spine"] .article-entry hr { border-color: #ddd0b0; }
-html[data-skin="spine"] .article-entry h2,
-html[data-skin="spine"] .article-entry h3 { color: #6a4a24; font-family: "Songti SC", serif; }
+html[data-skin="spine"][data-spine-article] .article-entry hr { border-color: #ddd0b0; }
+html[data-skin="spine"][data-spine-article] .article-entry h2,
+html[data-skin="spine"][data-spine-article] .article-entry h3 { color: #6a4a24; font-family: "Songti SC", serif; }
 
 /* 标签 = 书口袋里的标签卡 */
-html[data-skin="spine"] .article-category a,
-html[data-skin="spine"] .article-tag a {
+html[data-skin="spine"][data-spine-article] .article-category a,
+html[data-skin="spine"][data-spine-article] .article-tag a {
   display: inline-block; padding: 3px 14px; margin: 0 8px 6px 0;
   border: 1px solid #cbb78d; border-radius: 1px;
   background: repeating-linear-gradient(90deg, #f6ecd8 0 6px, #fbf7ec 6px 12px);
@@ -270,8 +270,8 @@ html[data-skin="spine"] .article-tag a {
 }
 html[data-skin="spine"] .article-category a:hover,
 html[data-skin="spine"] .article-tag a:hover { background: #f2dfae; color: #a3231f; }
-html[data-skin="spine"] .article-nav { border-top: 2px solid #cbb78d; }
-html[data-skin="spine"] .article-nav a { color: #7c5a2e; }
+html[data-skin="spine"][data-spine-article] .article-nav { border-top: 2px solid #cbb78d; }
+html[data-skin="spine"][data-spine-article] .article-nav a { color: #7c5a2e; }
 
 /* ============================================================
    组件③：翻页 Folio（右下角页码）+ 书签带（阅读进度控制）
