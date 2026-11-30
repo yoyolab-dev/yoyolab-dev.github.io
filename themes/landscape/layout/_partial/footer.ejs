@@ -438,18 +438,12 @@
     var y = Math.round(p * max);
     var entry = document.querySelector('.article-entry');
     if (!entry) return;
-    var nodes = entry.querySelectorAll('p, h2, h3, li, blockquote, pre');
-    var target = null;
-    window.__spine4res = {y: y, n: nodes.length, first: nodes.length ? nodes[0].tagName : null, lastTop: nodes.length ? (nodes[nodes.length-1].getBoundingClientRect().top + window.scrollY) : -1};
-    for (var i = 0; i < nodes.length; i++) {
-      var r = nodes[i].getBoundingClientRect();
-      if (r.top + window.scrollY > y) { target = nodes[i]; break; }
-    }
-    window.__spine4res.found = !!target;
-    if (!target) return;
     mark = document.createElement('div');
     mark.className = 'spine-resume';
-    target.parentNode.insertBefore(mark, target);
+    entry.insertBefore(mark, entry.firstChild);
+    var entryAbs = entry.getBoundingClientRect().top + window.scrollY;
+    var off = Math.max(0, Math.min(y - entryAbs - 40, entry.getBoundingClientRect().height - 20));
+    mark.style.marginTop = off + 'px';
     window.scrollTo(0, Math.max(0, y - 40));
   }
   function onScroll(){
@@ -460,15 +454,11 @@
     window.removeEventListener('scroll', onScroll);
     if (mark) { mark.remove(); mark = null; }
   }
-  window.__spine4dbg = {};
   window.addEventListener('miya-skin-flip', function(e){
-    window.__spine4dbg.event = e.detail;
-    window.__spine4dbg.isIndex = isIndexPage();
-    window.__spine4dbg.cards = spineCards().length;
     if (e.detail === 'spine') {
-      if (isIndexPage()) { teardownSeries(); series(); window.__spine4dbg.branch = 'series'; }
-      else { teardownSeries(); teardownRead(); resume(); window.__spine4dbg.branch = 'read'; window.__spine4dbg.readpos = load(); window.addEventListener('scroll', onScroll, {passive:true}); }
-    } else { teardownSeries(); teardownRead(); window.__spine4dbg.branch = 'teardown'; }
+      if (isIndexPage()) { teardownSeries(); series(); }
+      else { teardownSeries(); teardownRead(); resume(); window.addEventListener('scroll', onScroll, {passive:true}); }
+    } else { teardownSeries(); teardownRead(); }
   });
   if (isSpine()) {
     if (isIndexPage()) series();
