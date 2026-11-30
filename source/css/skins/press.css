@@ -137,3 +137,6 @@ html[data-skin="press"] .article-entry table td {
 html[data-skin="press"] #main article.article-type-post,
 html[data-skin="press"] .archive-article { min-width: 0; }
 html[data-skin="press"] #main .article-inner { min-width: 0; overflow-x: auto; }
+
+html[data-skin="press"] #main article.article-type-post,
+html[data-skin="press"] .archive-article { width: 100%; min-width: 0; box-sizing: border-box; }

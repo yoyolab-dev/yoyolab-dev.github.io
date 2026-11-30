@@ -187,3 +187,6 @@ html[data-skin="bento"] .article-entry table td {
 html[data-skin="bento"] #main article.article-type-post,
 html[data-skin="bento"] .archive-article { min-width: 0; }
 html[data-skin="bento"] #main .article-inner { min-width: 0; overflow-x: auto; }
+
+html[data-skin="bento"] #main article.article-type-post,
+html[data-skin="bento"] .archive-article { width: 100%; min-width: 0; box-sizing: border-box; }
