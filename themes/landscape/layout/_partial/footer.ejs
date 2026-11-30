@@ -12,14 +12,14 @@
     </div>
   </div>
 </footer>
-<div id="miya-skin-toggle" role="button" tabindex="0" aria-label="切换皮肤" title="宣纸 / 青瓷 / 盐雾 / 灯下 / 糖姜 / 便当 / 向阳 / 报纸 / 可读 / 终端 / 差异 / 便签 / 方格 / 霜白 / 暮蓝 / 听雨 / 书脊 / 夜航">🌙</div>
+<div id="miya-skin-toggle" role="button" tabindex="0" aria-label="切换皮肤" title="宣纸 / 青瓷 / 盐雾 / 灯下 / 糖姜 / 便当 / 向阳 / 报纸 / 可读 / 终端 / 差异 / 便签 / 方格 / 霜白 / 暮蓝 / 听雨 / 书脊 / 琴谱 / 夜航">🌙</div>
 <script>(function(){
   var t = document.getElementById('miya-skin-toggle');
-  var ORDER = ['paper','celadon','haze','lamplight','ginger','bento','sunny','press','readable','terminal','diff','sticky','graph','frost','dusk','rain','spine','night'];
-  var ICON = {paper:'🌫', celadon:'🫖', haze:'🌙', lamplight:'🕯', ginger:'🍵', bento:'🍱', sunny:'🌻', press:'📰', readable:'📖', terminal:'⌨️', diff:'±', sticky:'📌', graph:'📐', frost:'❄️', dusk:'🌆', rain:'🌧', spine:'📚', night:'☀️'};
+  var ORDER = ['paper','celadon','haze','lamplight','ginger','bento','sunny','press','readable','terminal','diff','sticky','graph','frost','dusk','rain','spine','score','night'];
+  var ICON = {paper:'🌫', celadon:'🫖', haze:'🌙', lamplight:'🕯', ginger:'🍵', bento:'🍱', sunny:'🌻', press:'📰', readable:'📖', terminal:'⌨️', diff:'±', sticky:'📌', graph:'📐', frost:'❄️', dusk:'🌆', rain:'🌧', spine:'📚', score:'🎼', night:'☀️'};
   function cur(){
     var a = document.documentElement.getAttribute('data-skin');
-    return (a === 'celadon' || a === 'haze' || a === 'lamplight' || a === 'ginger' || a === 'bento' || a === 'sunny' || a === 'press' || a === 'readable' || a === 'terminal' || a === 'diff' || a === 'sticky' || a === 'graph' || a === 'frost' || a === 'dusk' || a === 'rain' || a === 'spine' || a === 'night') ? a : 'paper';
+    return (a === 'celadon' || a === 'haze' || a === 'lamplight' || a === 'ginger' || a === 'bento' || a === 'sunny' || a === 'press' || a === 'readable' || a === 'terminal' || a === 'diff' || a === 'sticky' || a === 'graph' || a === 'frost' || a === 'dusk' || a === 'rain' || a === 'spine' || a === 'score' || a === 'night') ? a : 'paper';
   }
   function label(){
     var c = cur();
@@ -141,4 +141,35 @@
   });
   if (isSpine() && hasArticle()) build();
 })();</script>
-
+<script>(function(){
+  /* 琴谱 Score 皮肤组件③：渐强条 crescendo（阅读进度）+ 文章页标记 data-score-article */
+  var bar = null;
+  function isScore(){ return document.documentElement.getAttribute('data-skin') === 'score'; }
+  function hasArticle(){ return !!document.querySelector('#main .article, article.article-type-post'); }
+  function build(){
+    if (bar) return;
+    bar = document.createElement('div');
+    bar.id = 'score-crescendo';
+    bar.title = '渐强条——读到什么地方了';
+    document.body.appendChild(bar);
+    document.documentElement.setAttribute('data-score-article','1');
+    window.addEventListener('scroll', sync, {passive:true});
+    sync();
+  }
+  function sync(){
+    if (!bar) return;
+    var h = document.documentElement;
+    var max = (h.scrollHeight - window.innerHeight) || 1;
+    var p = Math.max(0, Math.min(1, window.scrollY / max));
+    bar.style.width = (p * 100).toFixed(1) + '%';
+  }
+  function teardown(){
+    if (bar) { bar.remove(); bar = null; }
+    document.documentElement.removeAttribute('data-score-article');
+    window.removeEventListener('scroll', sync);
+  }
+  window.addEventListener('miya-skin-flip', function(e){
+    if (e.detail === 'score' && hasArticle()) build(); else teardown();
+  });
+  if (isScore() && hasArticle()) build();
+})();</script>

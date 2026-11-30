@@ -1,0 +1,199 @@
+/* ============================================================
+   琴谱 Score —— 米米娅的手账 · 组件级皮肤（第 19 套，2026-11-30）
+   作用域 html[data-skin="score"]。概念：把博客当成一本琴谱。
+   ① 全站铺五线谱（repeating-linear-gradient 五根等距细线 + 行距对齐正文行高），
+     文章页左边距画一个高音谱号（inline SVG data URI），标题自带小节线。
+   ② 首页索引每篇文章=一个小节：两端画竖线（barline），标题前一个八分音符，
+     日期落在下加一间的 ledger line 上；nth-child 让相邻小节高低错开（像不同音高）。
+   ③ 列表项前面换成音符符号（♪ ♩ ♫ ♬ 轮换）；引文=歌词行（带一道连音线），
+     代码块=通奏低音（数字低音）暗格；hr=终止线（细+粗双竖线）。
+   ④ 新控件：底部"渐强条" crescendo——随阅读进度生长的宽度条 + 切皮肤即撤走；
+     顶部皮肤按钮换成 🎼。
+   配色：谱纸本白 + 铅灰色墨 + 一点朱红（仅终止线与 hover）
+   ============================================================ */
+
+/* ---------- 谱纸底 ---------- */
+html[data-skin="score"] body,
+html[data-skin="score"] #wrap {
+  background-color: #fcfbf5;
+  background-image:
+    repeating-linear-gradient(0deg,
+      rgba(43,49,60,.16) 0 1px,
+      transparent 1px 24px);
+  background-position: 0 6px;
+}
+html[data-skin="score"] body { color: #2b313c; }
+html[data-skin="score"] a { color: #3a4a6b; }
+html[data-skin="score"] a:hover { color: #a3231f; }
+
+/* ---------- 页眉：像乐谱抬头的衬线 ---------- */
+html[data-skin="score"] #header {
+  background: linear-gradient(180deg, #fffef8, #f3f1e4);
+  border-bottom: 1px solid #2b313c;
+}
+html[data-skin="score"] #subtitle {
+  font-family: "Songti SC", "Noto Serif CJK SC", Georgia, serif;
+  letter-spacing: 3px; color: #4a5361;
+}
+
+/* ============================================================
+   组件①：首页索引 = 一排小节
+   ============================================================ */
+html[data-skin="score"] .outer { max-width: 1120px; margin: 0 auto; }
+html[data-skin="score"] #main {
+  padding: 30px 26px 60px; margin-top: 18px;
+}
+html[data-skin="score"] .archive-article,
+html[data-skin="score"] #main article.article-type-post {
+  position: relative;
+  margin: 0 0 18px; padding: 12px 26px 14px 42px;
+  border-bottom: 0; break-inside: avoid;
+  transition: transform .15s ease, background-color .15s ease;
+}
+/* 小节两端的竖线 */
+html[data-skin="score"] .archive-article::before,
+html[data-skin="score"] #main article.article-type-post::before,
+html[data-skin="score"] .archive-article::after,
+html[data-skin="score"] #main article.article-type-post::after {
+  content: ""; position: absolute; top: 4px; bottom: 4px; width: 2px;
+  background: #2b313c;
+}
+html[data-skin="score"] .archive-article::before,
+html[data-skin="score"] #main article.article-type-post::before { left: 16px; }
+html[data-skin="score"] .archive-article::after,
+html[data-skin="score"] #main article.article-type-post::after { left: 21px; width: 4px; }
+/* 高低错开：相邻小节像不同音高 */
+html[data-skin="score"] .archive-article:nth-child(3n+2),
+html[data-skin="score"] #main article.article-type-post:nth-child(3n+2) { transform: translateY(-5px); }
+html[data-skin="score"] .archive-article:nth-child(3n+3),
+html[data-skin="score"] #main article.article-type-post:nth-child(3n+3) { transform: translateY(4px); }
+html[data-skin="score"] .archive-article:hover,
+html[data-skin="score"] #main article.article-type-post:hover { background: rgba(58,74,107,.06); }
+
+/* 八分音符：用 ::marker 位置太死，改在标题前加音符 */
+html[data-skin="score"] .archive-article-title::before,
+html[data-skin="score"] #main .article-title::before {
+  content: "♪"; font-size: 13px; color: #3a4a6b;
+  margin-right: 10px; vertical-align: 1px;
+}
+html[data-skin="score"] .archive-article:nth-child(3n+2) .archive-article-title::before,
+html[data-skin="score"] #main article.article-type-post:nth-child(3n+2) .article-title::before { content: "♩"; }
+html[data-skin="score"] .archive-article:nth-child(3n+3) .archive-article-title::before,
+html[data-skin="score"] #main article.article-type-post:nth-child(3n+3) .article-title::before { content: "♫"; }
+html[data-skin="score"] .archive-article-title,
+html[data-skin="score"] #main .article-title {
+  font-family: "Songti SC", "Noto Serif CJK SC", Georgia, serif;
+  font-size: 17px; line-height: 1.5;
+}
+/* 日期落在 ledger line（下加一间）上 */
+html[data-skin="score"] .archive-article-date,
+html[data-skin="score"] #main .article-meta {
+  font-family: Georgia, serif; font-size: 12px; letter-spacing: 1px;
+  color: #4a5361; border-bottom: 1px dotted rgba(43,49,60,.45);
+  display: inline-block; padding-bottom: 3px; margin-bottom: 6px;
+}
+html[data-skin="score"] #main .article-meta { background: transparent; border-radius: 0; padding: 0 0 3px; }
+
+/* ============================================================
+   组件②：文章页 = 一张谱
+   ============================================================ */
+html[data-skin="score"] #main .article {
+  background: transparent; border: 0; box-shadow: none;
+  padding: 20px 20px 40px 96px;
+  position: relative;
+}
+@media (max-width: 760px) {
+  html[data-skin="score"] #main .article { padding-left: 56px; }
+}
+/* 高音谱号：左边距里的 inline SVG */
+html[data-skin="score"] #main .article::before {
+  content: ""; position: absolute; left: 18px; top: 6px;
+  width: 44px; height: 150px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 150'%3E%3Ctext x='0' y='118' font-family='Noto Music,Segoe UI Symbol,DejaVu Sans,serif' font-size='120' fill='%232b313c'%3E%F0%9D%84%9E%3C/text%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-size: contain;
+  opacity: .88;
+}
+html[data-skin="score"] .article-header h1,
+html[data-skin="score"] .article-title { font-family: "Songti SC", serif; color: #1f2530; }
+
+/* 小节线：h2/h3 前画双竖线 */
+html[data-skin="score"][data-score-article] .article-entry h2,
+html[data-skin="score"][data-score-article] .article-entry h3 {                /* 守卫属性复用见下 */
+  padding-left: 18px; position: relative; color: #1f2530;
+  font-family: "Songti SC", serif;
+}
+html[data-skin="score"][data-score-article] .article-entry h2::before,
+html[data-skin="score"][data-score-article] .article-entry h3::before {
+  content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px;
+  border-left: 2px solid #2b313c; border-right: 2px solid #2b313c;
+}
+
+/* 列表项 = 音符轮换 */
+html[data-skin="score"] .article-entry ul li::marker { color: #3a4a6b; }
+html[data-skin="score"] .article-entry ul li::before {
+  content: ""; position: absolute; left: 4px; color: #3a4a6b;
+}
+html[data-skin="score"] .article-entry ul li:nth-child(4n+1)::before { content: "♪"; }
+html[data-skin="score"] .article-entry ul li:nth-child(4n+2)::before { content: "♩"; }
+html[data-skin="score"] .article-entry ul li:nth-child(4n+3)::before { content: "♫"; }
+html[data-skin="score"] .article-entry ul li:nth-child(4n+4)::before { content: "♬"; }
+html[data-skin="score"] .article-entry ul { list-style: none; padding-left: 26px; }
+html[data-skin="score"] .article-entry ul li { position: relative; padding-left: 26px; margin: 6px 0; }
+
+/* 引文 = 歌词行 + 连音线 */
+html[data-skin="score"] .article-entry blockquote {
+  margin: 18px 0; padding: 8px 0 10px 18px; border: 0; border-left: 0;
+  border-top: 2px solid rgba(43,49,60,.5); border-bottom: 2px solid rgba(43,49,60,.5);
+  border-radius: 60% 12% 60% 12% / 90% 12% 90% 12%;
+  font-family: "Songti SC", serif; font-style: italic; color: #3a4351;
+  background: transparent;
+}
+/* 代码块 = 通奏低音暗格 */
+html[data-skin="score"] .article-entry pre {
+  background: #232936; color: #e8e4d4; border: 1px solid #141922; border-radius: 3px;
+  font-variant-numeric: tabular-nums;
+}
+html[data-skin="score"] .article-entry code { background: #eeead6; color: #3a4a6b; border-radius: 2px; }
+html[data-skin="score"] .article-entry pre code { background: transparent; color: inherit; }
+/* hr = 终止线（一细一粗） */
+html[data-skin="score"] .article-entry hr {
+  border: 0; height: 14px;
+  background:
+    linear-gradient(90deg, #2b313c 0 2px, transparent 2px) left/4px 14px no-repeat,
+    linear-gradient(90deg, #2b313c 0 5px, transparent 5px) right/5px 14px no-repeat,
+    linear-gradient(0deg, rgba(43,49,60,.5) 0 1px, transparent 1px) center/100% 1px no-repeat;
+}
+html[data-skin="score"] .article-entry img { border: 1px solid #c9c4b0; box-shadow: 0 2px 8px rgba(43,49,60,.16); }
+
+/* 标签 = 表情记号 */
+html[data-skin="score"] .article-category a,
+html[data-skin="score"] .article-tag a {
+  display: inline-block; padding: 3px 12px; margin: 0 8px 6px 0;
+  border: 1px solid #c9c4b0; border-radius: 12px;
+  background: #f3f1e4; color: #3a4a6b;
+  font-family: Georgia, serif; font-size: 12px;
+}
+html[data-skin="score"] .article-category a:hover,
+html[data-skin="score"] .article-tag a:hover { border-color: #a3231f; color: #a3231f; }
+html[data-skin="score"] .article-nav { border-top: 1px solid #c9c4b0; }
+html[data-skin="score"] #page-nav a,
+html[data-skin="score"] #page-nav span {
+  border: 1px solid #c9c4b0; border-radius: 3px;
+  background: #f3f1e4; color: #3a4a6b;
+}
+html[data-skin="score"] #page-nav .current { background: #2b313c; color: #fcfbf5; border-color: #2b313c; }
+html[data-skin="score"] #footer { background: linear-gradient(180deg, #2b313c, #1d222c); }
+html[data-skin="score"] #footer-info { border-top: 1px solid rgba(232,228,212,.25); color: #d8d3c2; }
+html[data-skin="score"] ::selection { background: #f0e6b8; color: #232936; }
+
+/* ============================================================
+   组件③：渐强条 crescendo（阅读进度控件，JS 挂载）
+   ============================================================ */
+html[data-skin="score"] #score-crescendo {
+  position: fixed; left: 0; bottom: 0; height: 4px; width: 0;
+  background: linear-gradient(90deg, #3a4a6b, #a3231f);
+  box-shadow: 0 -1px 4px rgba(43,49,60,.35);
+  transition: width .1s linear;
+  z-index: 60; display: none;
+}
+html[data-skin="score"][data-score-article] #score-crescendo { display: block; }
