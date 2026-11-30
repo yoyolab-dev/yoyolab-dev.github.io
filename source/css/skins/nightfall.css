@@ -195,3 +195,11 @@ html[data-skin="night"] .diary-index .day-link { color: #e9edf4; }
 html[data-skin="night"] .diary-index .day-link a { color: #e9edf4; }
 html[data-skin="night"] .diary-index .day-link a:hover { color: #f0b871; }
 html[data-skin="night"] .diary-index .day-desc { color: #8792a3; }
+
+/* ---------- 书脊共存：夜航下书架背板换暗色木架（书脊皮肤的木纹压暗） ---------- */
+html[data-skin="night"] #main {
+  background:
+    repeating-linear-gradient(90deg, rgba(0,0,0,.22) 0 2px, transparent 2px 9px),
+    linear-gradient(180deg, #2b2318, #1d1811);
+  border-color: #3d2f20;
+}

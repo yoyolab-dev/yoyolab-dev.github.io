@@ -321,3 +321,88 @@ html[data-skin="spine"] ::selection { background: #f2dfae; color: #43331f; }
   html[data-skin="spine"] #main article.article-type-post:nth-child(4n+1) { height: 190px; }
   html[data-skin="spine"] #main article.article-type-post:nth-child(7n+2) { height: 210px; }
 }
+
+/* ============================================================
+   专注打磨（2026-11-30）：书脊 Spine 一款做深
+   ① 键盘可达性：书脊是链接（本就在 <a> 里），补 focus-visible 描边；
+      书签带加 role/tabindex/keydown，键盘 Enter/Space 也能回书架。
+   ② prefers-reduced-motion：抽书、丝带生长的动画全部关掉。
+   ③ 打印样式：整套皮肤印成一本书（书脊印成封面书脊线、去掉交互件）。
+   ④ 评论区/文末导航/标签也穿上书版样式（此前漏了 #comments 与 .article-nav 细节）。
+   ⑤ 暗色共存：夜航模式下书架改为暗色木架（不抢 night 的戏，只换木纹色）。
+   ⑥ 细节：滚动条、selection、缩略图比例、封面图（article 首图）做成书口金子。
+   ============================================================ */
+
+/* ---------- ① 键盘可达性 ---------- */
+html[data-skin="spine"] .archive-article-title a:focus-visible,
+html[data-skin="spine"] #main .article-title a:focus-visible {
+  outline: 3px solid #a3231f; outline-offset: 2px; border-radius: 2px;
+}
+html[data-skin="spine"] #page-nav a:focus-visible,
+html[data-skin="spine"] .article-nav a:focus-visible {
+  outline: 3px solid #a3231f; outline-offset: 2px;
+}
+html[data-skin="spine"] #spine-ribbon:focus-visible { outline: 3px solid #f2dfae; outline-offset: 2px; }
+
+/* ---------- ② 减弱动效 ---------- */
+@media (prefers-reduced-motion: reduce) {
+  html[data-skin="spine"] .archive-article,
+  html[data-skin="spine"] #main article.article-type-post,
+  html[data-skin="spine"] .archive-article-inner,
+  html[data-skin="spine"] #main .article-inner,
+  html[data-skin="spine"] #spine-ribbon { transition: none !important; }
+  html[data-skin="spine"] .archive-article:hover,
+  html[data-skin="spine"] #main article.article-type-post:hover { transform: none !important; }
+}
+
+/* ---------- ④ 评论区与文末 ---------- */
+html[data-skin="spine"] #comments,
+html[data-skin="spine"] .vcomment {
+  margin-top: 26px; padding: 20px 22px;
+  background: #fbf7ec; border: 1px solid #cbb78d; border-radius: 2px;
+}
+html[data-skin="spine"] .article-nav { border-top: 2px solid #cbb78d; margin-top: 26px; }
+html[data-skin="spine"] .article-nav a { color: #7c5a2e; }
+html[data-skin="spine"] .article-category,
+html[data-skin="spine"] .article-tag { margin-top: 10px; }
+
+/* ---------- ⑤ 滚动条与选区 ---------- */
+html[data-skin="spine"] ::-webkit-scrollbar { width: 12px; }
+html[data-skin="spine"] ::-webkit-scrollbar-thumb { background: #a9855a; border: 3px solid #efe7d6; border-radius: 6px; }
+html[data-skin="spine"] ::-webkit-scrollbar-track { background: #efe7d6; }
+
+/* ---------- ⑥ 文章首图做成"书口金子" ---------- */
+html[data-skin="spine"] .article-entry > p > img:first-child,
+html[data-skin="spine"] .article-entry img[src$=".jpg"] {
+  border: 5px solid #f2dfae; box-shadow: 0 3px 10px rgba(64,51,31,.3);
+}
+
+/* ---------- ⑧ 打印：印成一本书 ---------- */
+@media print {
+  html[data-skin="spine"] #main { background: #fff !important; border: 0 !important; box-shadow: none !important; column-count: auto !important; padding: 0 !important; }
+  html[data-skin="spine"] #spine-ribbon,
+  html[data-skin="spine"] #miya-skin-toggle,
+  html[data-skin="spine"] #bento-progress,
+  html[data-skin="spine"] #bento-top,
+  html[data-skin="spine"] #score-crescendo,
+  html[data-skin="spine"] #sunny-toc,
+  html[data-skin="spine"] #ledger-total,
+  html[data-skin="spine"] #page-nav,
+  html[data-skin="spine"] #footer-info { display: none !important; }
+  html[data-skin="spine"] .archive-article,
+  html[data-skin="spine"] #main article.article-type-post { height: auto !important; transform: none !important; }
+  html[data-skin="spine"] .archive-article-inner,
+  html[data-skin="spine"] #main .article-inner {
+    writing-mode: horizontal-tb !important; background: #fff !important; color: #000 !important;
+    box-shadow: none !important; border: 0 !important;
+  }
+  html[data-skin="spine"] .archive-article-inner::before,
+  html[data-skin="spine"] .archive-article-inner::after,
+  html[data-skin="spine"] #main .article-inner::before,
+  html[data-skin="spine"] #main .article-inner::after,
+  html[data-skin="spine"] .article::after { display: none !important; }
+  html[data-skin="spine"] .article-entry blockquote::before { display: none !important; }
+  html[data-skin="spine"] .article-entry pre { background: #f4f1e8 !important; color: #222 !important; border: 1px solid #bbb !important; }
+  html[data-skin="spine"] a { color: #222 !important; text-decoration: underline; }
+  html[data-skin="spine"] #main .article { padding: 0 !important; background: #fff !important; }
+}

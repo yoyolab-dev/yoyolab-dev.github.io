@@ -117,8 +117,14 @@
     if (ribbon) return;
     ribbon = document.createElement('div');
     ribbon.id = 'spine-ribbon';
-    ribbon.title = '书签带——点一下回书架';
+    ribbon.title = '书签带——点一下回书架（回车也可以）';
+    ribbon.setAttribute('role', 'button');
+    ribbon.setAttribute('tabindex', '0');
+    ribbon.setAttribute('aria-label', '回到书架首页');
     ribbon.addEventListener('click', function(){ window.location.href = '/'; });
+    ribbon.addEventListener('keydown', function(e){
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); window.location.href = '/'; }
+    });
     document.body.appendChild(ribbon);
     document.documentElement.setAttribute('data-spine-article','1');
     window.addEventListener('scroll', sync, {passive:true});
