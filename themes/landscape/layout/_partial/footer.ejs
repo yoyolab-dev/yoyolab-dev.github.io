@@ -361,3 +361,96 @@
   });
   if (isSpine() && isIndex()) build();
 })();</script>
+<script>(function(){
+  /* 书脊 Spine 专注打磨④：丛书分卷（索引按分类重新排架）+ 阅读位置记忆 */
+  var READ_KEY = 'miya-readpos';
+  var mark = null, saveTimer = null;
+  function isSpine(){ return document.documentElement.getAttribute('data-skin') === 'spine'; }
+  function isIndex(){ return !!document.querySelector('#main article.article-type-post, #main .archive-article'); }
+  function catOf(card){
+    var a = card.querySelector('.article-category a, .article-meta a[href*="/categories/"], a[href*="/categories/"]');
+    return a ? (a.innerText || '').trim() : '手账';
+  }
+  function series(){
+    var main = document.querySelector('#main');
+    if (!main) return;
+    var find = document.getElementById('spine-find');
+    var anchor = find ? find.nextSibling : main.firstChild;
+    var cards = Array.prototype.slice.call(
+      main.querySelectorAll(':scope > article.article-type-post, :scope > .archive-article'));
+    if (!cards.length) return;
+    /* 分组（保持丛内顺序），丛按丛内最新一篇的相对顺序 */
+    var groups = [], map = {};
+    cards.forEach(function(c){
+      var c0 = catOf(c);
+      if (!map[c0]) { map[c0] = {name: c0, items: []}; groups.push(map[c0]); }
+      map[c0].items.push(c);
+    });
+    /* 丛序：按第一篇出现的顺序（即时间倒序中的首次出现） */
+    groups.forEach(function(g){
+      var tag = document.createElement('div');
+      tag.className = 'spine-series';
+      tag.innerHTML = '<span class="ss-tag"></span><span class="ss-n"></span>';
+      tag.querySelector('.ss-tag').textContent = g.name;
+      tag.querySelector('.ss-n').textContent = g.items.length + ' 本';
+      main.insertBefore(tag, anchor);
+      g.items.forEach(function(c){ main.insertBefore(c, anchor); });
+    });
+  }
+  function teardownSeries(){
+    Array.prototype.slice.call(document.querySelectorAll('.spine-series'))
+      .forEach(function(e){ e.remove(); });
+  }
+  /* ---- 阅读位置记忆 ---- */
+  function load(){
+    try { return JSON.parse(localStorage.getItem(READ_KEY) || '{}') || {}; } catch(e) { return {}; }
+  }
+  function save(){
+    try {
+      var m = load();
+      var h = document.documentElement;
+      var max = (h.scrollHeight - window.innerHeight) || 1;
+      m[location.pathname] = Math.max(0, Math.min(1, window.scrollY / max));
+      localStorage.setItem(READ_KEY, JSON.stringify(m));
+    } catch(e) {}
+  }
+  function resume(){
+    var m = load();
+    var p = m[location.pathname];
+    if (typeof p !== 'number' || p < 0.02) return;
+    var h = document.documentElement;
+    var max = (h.scrollHeight - window.innerHeight) || 1;
+    var y = Math.round(p * max);
+    var entry = document.querySelector('.article-entry');
+    if (!entry) return;
+    var nodes = entry.querySelectorAll('p, h2, h3, li, blockquote, pre');
+    var target = null;
+    for (var i = 0; i < nodes.length; i++) {
+      var r = nodes[i].getBoundingClientRect();
+      if (r.top + window.scrollY > y) { target = nodes[i]; break; }
+    }
+    if (!target) return;
+    mark = document.createElement('div');
+    mark.className = 'spine-resume';
+    target.parentNode.insertBefore(mark, target);
+    window.scrollTo(0, Math.max(0, y - 40));
+  }
+  function onScroll(){
+    if (saveTimer) return;
+    saveTimer = setTimeout(function(){ saveTimer = null; save(); }, 400);
+  }
+  function teardownRead(){
+    window.removeEventListener('scroll', onScroll);
+    if (mark) { mark.remove(); mark = null; }
+  }
+  window.addEventListener('miya-skin-flip', function(e){
+    if (e.detail === 'spine') {
+      if (isIndex()) { teardownSeries(); series(); }
+      else { teardownSeries(); teardownRead(); resume(); window.addEventListener('scroll', onScroll, {passive:true}); }
+    } else { teardownSeries(); teardownRead(); }
+  });
+  if (isSpine()) {
+    if (isIndex()) series();
+    else { resume(); window.addEventListener('scroll', onScroll, {passive:true}); }
+  }
+})();</script>
