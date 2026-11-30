@@ -125,5 +125,10 @@ html[data-skin="press"] ::selection { background: #1a1712; color: #f7f4ec; }
 html[data-skin="press"] .article-entry pre,
 html[data-skin="press"] .article-entry .highlight,
 html[data-skin="press"] .article-entry table {
-  max-width: 100%; overflow-x: auto; box-sizing: border-box;
+  display: block; max-width: 100%; overflow-x: auto; box-sizing: border-box;
+}
+html[data-skin="press"] .article-entry table tbody,
+html[data-skin="press"] .article-entry table tr,
+html[data-skin="press"] .article-entry table td {
+  max-width: 100%;
 }

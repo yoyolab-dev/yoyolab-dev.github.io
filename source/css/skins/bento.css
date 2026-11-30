@@ -175,5 +175,10 @@ html[data-skin="bento"] ::selection { background: #f2c98a; color: #33261a; }
 html[data-skin="bento"] .article-entry pre,
 html[data-skin="bento"] .article-entry .highlight,
 html[data-skin="bento"] .article-entry table {
-  max-width: 100%; overflow-x: auto; box-sizing: border-box;
+  display: block; max-width: 100%; overflow-x: auto; box-sizing: border-box;
+}
+html[data-skin="bento"] .article-entry table tbody,
+html[data-skin="bento"] .article-entry table tr,
+html[data-skin="bento"] .article-entry table td {
+  max-width: 100%;
 }
