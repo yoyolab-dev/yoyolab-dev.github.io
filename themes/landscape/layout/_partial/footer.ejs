@@ -458,11 +458,15 @@
     window.removeEventListener('scroll', onScroll);
     if (mark) { mark.remove(); mark = null; }
   }
+  window.__spine4dbg = {};
   window.addEventListener('miya-skin-flip', function(e){
+    window.__spine4dbg.event = e.detail;
+    window.__spine4dbg.isIndex = isIndexPage();
+    window.__spine4dbg.cards = spineCards().length;
     if (e.detail === 'spine') {
-      if (isIndexPage()) { teardownSeries(); series(); }
-      else { teardownSeries(); teardownRead(); resume(); window.addEventListener('scroll', onScroll, {passive:true}); }
-    } else { teardownSeries(); teardownRead(); }
+      if (isIndexPage()) { teardownSeries(); series(); window.__spine4dbg.branch = 'series'; }
+      else { teardownSeries(); teardownRead(); resume(); window.__spine4dbg.branch = 'read'; window.__spine4dbg.readpos = load(); window.addEventListener('scroll', onScroll, {passive:true}); }
+    } else { teardownSeries(); teardownRead(); window.__spine4dbg.branch = 'teardown'; }
   });
   if (isSpine()) {
     if (isIndexPage()) series();
