@@ -309,8 +309,9 @@
      - 只在书脊皮肤下构建，切皮肤即撤 */
   var find = null, input = null, count = null, pops = [];
   function isSpine(){ return document.documentElement.getAttribute('data-skin') === 'spine'; }
-  function isArticlePage(){ return !!document.querySelector('#main .article .article-header h1, #main .article .article-title, .article-entry'); }
-  function isIndex(){ return !!document.querySelector('#main article.article-type-post, #main .archive-article') && !isArticlePage(); }
+  function spineCards(){ return document.querySelectorAll('#main article.article-type-post, #main .archive-article'); }
+  function isArticlePage(){ return spineCards().length <= 1 && !!document.querySelector('.article-entry'); }
+  function isIndexPage(){ return !isArticlePage() && spineCards().length > 0; }
   function build(){
     if (find) return;
     var main = document.querySelector('#main');
@@ -377,7 +378,9 @@
   var READ_KEY = 'miya-readpos';
   var mark = null, saveTimer = null;
   function isSpine(){ return document.documentElement.getAttribute('data-skin') === 'spine'; }
-  function isIndex(){ return !!document.querySelector('#main article.article-type-post, #main .archive-article') && !isArticlePage(); }
+  function spineCards(){ return document.querySelectorAll('#main article.article-type-post, #main .archive-article'); }
+  function isArticlePage(){ return spineCards().length <= 1 && !!document.querySelector('.article-entry'); }
+  function isIndex(){ return !isArticlePage() && spineCards().length > 0; }
   function catOf(card){
     var a = card.querySelector('.article-category a, .article-meta a[href*="/categories/"], a[href*="/categories/"]');
     return a ? (a.innerText || '').trim() : '手账';
