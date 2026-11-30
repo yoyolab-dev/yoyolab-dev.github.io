@@ -292,3 +292,72 @@
   });
   if (isSpine()) build();
 })();</script>
+<script>(function(){
+  /* 书脊 Spine 专注打磨③：索书号检索 + 悬浮取书卡
+     - 索引/归档页顶部插入 #spine-find（输入即滤、Esc 清空、实时命中数）
+     - 每张书脊挂一张 .spine-pop 取书卡（书名横排/日期/约字数）
+     - 只在书脊皮肤下构建，切皮肤即撤 */
+  var find = null, input = null, count = null, pops = [];
+  function isSpine(){ return document.documentElement.getAttribute('data-skin') === 'spine'; }
+  function isIndex(){ return !!document.querySelector('#main article.article-type-post, #main .archive-article'); }
+  function build(){
+    if (find) return;
+    var main = document.querySelector('#main');
+    if (!main) return;
+    find = document.createElement('div');
+    find.id = 'spine-find';
+    find.innerHTML = '<span class="sf-label">索书号</span>' +
+                     '<input type="search" placeholder="打几个字找书…" aria-label="在书架里检索">' +
+                     '<span class="sf-count"></span>' +
+                     '<button type="button" class="sf-clear">清空</button>';
+    main.insertBefore(find, main.firstChild);
+    input = find.querySelector('input');
+    count = find.querySelector('.sf-count');
+    var cards = Array.prototype.slice.call(
+      main.querySelectorAll('article.article-type-post, .archive-article'));
+    /* 取书卡 */
+    pops = cards.map(function(card){
+      var t = card.querySelector('.article-title, .archive-article-title');
+      var d = card.querySelector('.article-meta, .archive-article-date');
+      var body = card.querySelector('.article-entry');
+      var title = t ? (t.innerText || '').trim() : document.title;
+      var date = d ? (d.innerText || '').trim().slice(0, 24) : '';
+      var words = body ? (body.innerText || '').replace(/\s+/g, '').length : 0;
+      var pop = document.createElement('div');
+      pop.className = 'spine-pop';
+      pop.innerHTML = '<p class="sp-t"></p><p class="sp-m"></p>';
+      pop.querySelector('.sp-t').textContent = title;
+      pop.querySelector('.sp-m').textContent = (date ? date + ' · ' : '') + (words ? '约 ' + words + ' 字' : '');
+      card.appendChild(pop);
+      return {card: card, text: (title + ' ' + date).toLowerCase(), pop: pop};
+    });
+    function apply(){
+      var q = (input.value || '').trim().toLowerCase();
+      var hit = 0;
+      pops.forEach(function(p){
+        var show = !q || p.text.indexOf(q) >= 0;
+        p.card.classList.toggle('spine-hidden-by-filter', !show);
+        if (show) hit++;
+      });
+      count.textContent = hit + '/' + pops.length;
+    }
+    input.addEventListener('input', apply);
+    input.addEventListener('keydown', function(e){
+      if (e.key === 'Escape') { input.value = ''; apply(); }
+    });
+    find.querySelector('.sf-clear').addEventListener('click', function(){ input.value=''; apply(); input.focus(); });
+    apply();
+  }
+  function teardown(){
+    if (find) { find.remove(); find = null; }
+    pops.forEach(function(p){ if (p.pop && p.pop.parentNode) p.pop.remove(); });
+    pops = [];
+    var main = document.querySelector('#main');
+    if (main) Array.prototype.slice.call(main.querySelectorAll('.spine-hidden-by-filter'))
+      .forEach(function(e){ e.classList.remove('spine-hidden-by-filter'); });
+  }
+  window.addEventListener('miya-skin-flip', function(e){
+    if (e.detail === 'spine' && isIndex()) build(); else teardown();
+  });
+  if (isSpine() && isIndex()) build();
+})();</script>

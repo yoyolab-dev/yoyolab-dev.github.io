@@ -524,3 +524,80 @@ html[data-skin="spine"] #spine-reading .sr-empty {
   html[data-skin="spine"] #spine-reading .sr-item { width: 100%; margin-right: 0; }
   html[data-skin="spine"] #spine-bookmark { right: 24px; bottom: 18px; }
 }
+
+/* ============================================================
+   专注打磨 ③（2026-11-30 下午）：索书号检索 + 悬浮取书卡
+   ① 书架顶部一枚「索书号」输入框：边打边滤书脊，Esc 清空，
+      右侧实时显示命中数（N/总）。过滤器只在索引/归档页出现。
+   ② hover 任一书脊，右边浮出一张「取书卡」：书名横排 + 日期 + 约字数，
+      解决竖排标题不好读的问题；触屏（hover: none）不显示，改常显日期。
+   ============================================================ */
+
+/* ---------- ① 索书号 ---------- */
+html[data-skin="spine"] #spine-find {
+  display: flex; align-items: center; gap: 10px;
+  margin: 0 0 16px; padding: 8px 14px;
+  border: 1px solid #a9855a; border-radius: 3px;
+  background: linear-gradient(180deg, rgba(217,201,168,.6), rgba(201,180,143,.4));
+  box-shadow: inset 0 3px 8px rgba(64,51,31,.18);
+  column-span: all;
+}
+html[data-skin="spine"] #spine-find[hidden] { display: none; }
+html[data-skin="spine"] #spine-find .sf-label {
+  font-family: Georgia, "Songti SC", serif; font-size: 12px; letter-spacing: 2px;
+  color: #6a4a24; white-space: nowrap;
+}
+html[data-skin="spine"] #spine-find input {
+  flex: 1; min-width: 0;
+  border: 0; border-bottom: 1px solid #a9855a;
+  background: transparent; outline: none;
+  font-family: Georgia, "Songti SC", serif; font-size: 14px; color: #43331f;
+  padding: 4px 2px;
+}
+html[data-skin="spine"] #spine-find input::placeholder { color: #a9926a; }
+html[data-skin="spine"] #spine-find input:focus { border-bottom-color: #a3231f; }
+html[data-skin="spine"] #spine-find .sf-count {
+  font-family: Georgia, serif; font-size: 12px; color: #6a4a24;
+  letter-spacing: 1px; white-space: nowrap;
+}
+html[data-skin="spine"] #spine-find .sf-clear {
+  border: 1px solid #cbb78d; border-radius: 2px; background: #f2dfae;
+  color: #7c5a2e; cursor: pointer; padding: 3px 10px;
+  font-family: Georgia, serif; font-size: 11px;
+}
+html[data-skin="spine"] .spine-hidden-by-filter { display: none !important; }
+
+/* ---------- ② 悬浮取书卡 ---------- */
+html[data-skin="spine"] #main article,
+html[data-skin="spine"] .archive-article { position: relative; }
+html[data-skin="spine"] .spine-pop {
+  position: absolute; left: 50%; bottom: calc(100% + 10px); transform: translateX(-50%);
+  z-index: 40; width: 240px;
+  padding: 10px 12px;
+  background: #fbf7ec; border: 1px solid #cbb78d; border-left: 4px solid #a3231f;
+  border-radius: 2px; box-shadow: 0 6px 16px rgba(64,51,31,.32);
+  opacity: 0; visibility: hidden; pointer-events: none;
+  transition: opacity .14s ease, transform .14s ease;
+}
+html[data-skin="spine"] article:hover > .spine-pop,
+html[data-skin="spine"] .archive-article:hover > .spine-pop { opacity: 1; visibility: visible; }
+html[data-skin="spine"] .spine-pop .sp-t {
+  font-family: "Songti SC", "Noto Serif CJK SC", Georgia, serif; font-size: 14px;
+  line-height: 1.5; color: #43331f; margin: 0 0 6px;
+}
+html[data-skin="spine"] .spine-pop .sp-m {
+  font-family: Georgia, "Songti SC", serif; font-size: 11px; letter-spacing: 1px;
+  color: #9c8253;
+}
+html[data-skin="spine"] .spine-pop::after {   /* 小三角指向书脊 */
+  content: ""; position: absolute; left: 50%; bottom: -7px; margin-left: -6px;
+  border-left: 6px solid transparent; border-right: 6px solid transparent;
+  border-top: 7px solid #fbf7ec;
+}
+@media (hover: none) {
+  html[data-skin="spine"] .spine-pop { display: none; }
+}
+@media (max-width: 760px) {
+  html[data-skin="spine"] .spine-pop { display: none; }
+  html[data-skin="spine"] #spine-find { margin-bottom: 12px; }
+}
