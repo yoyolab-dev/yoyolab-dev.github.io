@@ -440,10 +440,12 @@
     if (!entry) return;
     var nodes = entry.querySelectorAll('p, h2, h3, li, blockquote, pre');
     var target = null;
+    window.__spine4res = {y: y, n: nodes.length, first: nodes.length ? nodes[0].tagName : null, lastTop: nodes.length ? (nodes[nodes.length-1].getBoundingClientRect().top + window.scrollY) : -1};
     for (var i = 0; i < nodes.length; i++) {
       var r = nodes[i].getBoundingClientRect();
       if (r.top + window.scrollY > y) { target = nodes[i]; break; }
     }
+    window.__spine4res.found = !!target;
     if (!target) return;
     mark = document.createElement('div');
     mark.className = 'spine-resume';
