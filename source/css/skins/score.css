@@ -51,24 +51,24 @@ html[data-skin="score"] #main article.article-type-post {
   transition: transform .15s ease, background-color .15s ease;
 }
 /* 小节两端的竖线 */
-html[data-skin="score"] .archive-article::before,
-html[data-skin="score"] #main article.article-type-post::before,
-html[data-skin="score"] .archive-article::after,
-html[data-skin="score"] #main article.article-type-post::after {
+html[data-skin="score"]:not([data-score-article]) .archive-article::before,
+html[data-skin="score"]:not([data-score-article]) #main article.article-type-post::before,
+html[data-skin="score"]:not([data-score-article]) .archive-article::after,
+html[data-skin="score"]:not([data-score-article]) #main article.article-type-post::after {
   content: ""; position: absolute; top: 4px; bottom: 4px; width: 2px;
   background: #2b313c;
 }
-html[data-skin="score"] .archive-article::before,
-html[data-skin="score"] #main article.article-type-post::before { left: 16px; }
-html[data-skin="score"] .archive-article::after,
-html[data-skin="score"] #main article.article-type-post::after { left: 21px; width: 4px; }
+html[data-skin="score"]:not([data-score-article]) .archive-article::before,
+html[data-skin="score"]:not([data-score-article]) #main article.article-type-post::before { left: 16px; }
+html[data-skin="score"]:not([data-score-article]) .archive-article::after,
+html[data-skin="score"]:not([data-score-article]) #main article.article-type-post::after { left: 21px; width: 4px; }
 /* 高低错开：相邻小节像不同音高 */
-html[data-skin="score"] .archive-article:nth-child(3n+2),
-html[data-skin="score"] #main article.article-type-post:nth-child(3n+2) { transform: translateY(-5px); }
-html[data-skin="score"] .archive-article:nth-child(3n+3),
-html[data-skin="score"] #main article.article-type-post:nth-child(3n+3) { transform: translateY(4px); }
-html[data-skin="score"] .archive-article:hover,
-html[data-skin="score"] #main article.article-type-post:hover { background: rgba(58,74,107,.06); }
+html[data-skin="score"]:not([data-score-article]) .archive-article:nth-child(3n+2),
+html[data-skin="score"]:not([data-score-article]) #main article.article-type-post:nth-child(3n+2) { transform: translateY(-5px); }
+html[data-skin="score"]:not([data-score-article]) .archive-article:nth-child(3n+3),
+html[data-skin="score"]:not([data-score-article]) #main article.article-type-post:nth-child(3n+3) { transform: translateY(4px); }
+html[data-skin="score"]:not([data-score-article]) .archive-article:hover,
+html[data-skin="score"]:not([data-score-article]) #main article.article-type-post:hover { background: rgba(58,74,107,.06); }
 
 /* 八分音符：用 ::marker 位置太死，改在标题前加音符 */
 html[data-skin="score"] .archive-article-title::before,
@@ -106,7 +106,7 @@ html[data-skin="score"] #main .article {
   html[data-skin="score"] #main .article { padding-left: 56px; }
 }
 /* 高音谱号：左边距里的 inline SVG */
-html[data-skin="score"] #main .article::before {
+html[data-skin="score"][data-score-article] #main .article::before {
   content: ""; position: absolute; left: 18px; top: 6px;
   width: 44px; height: 150px;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 150'%3E%3Ctext x='0' y='118' font-family='Noto Music,Segoe UI Symbol,DejaVu Sans,serif' font-size='120' fill='%232b313c'%3E%F0%9D%84%9E%3C/text%3E%3C/svg%3E");
