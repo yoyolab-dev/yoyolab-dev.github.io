@@ -170,3 +170,10 @@ html[data-skin="bento"] #page-nav span {
 html[data-skin="bento"] #page-nav .current { background: #e0601f; border-color: #e0601f; color: #fff; }
 html[data-skin="bento"] #footer-info { border-top: 0; color: #8a6a45; }
 html[data-skin="bento"] ::selection { background: #f2c98a; color: #33261a; }
+
+/* ---------- 窄屏修复：索引摘要里的代码块/表格不许撑破页面 ---------- */
+html[data-skin="bento"] .article-entry pre,
+html[data-skin="bento"] .article-entry .highlight,
+html[data-skin="bento"] .article-entry table {
+  max-width: 100%; overflow-x: auto; box-sizing: border-box;
+}

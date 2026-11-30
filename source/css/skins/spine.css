@@ -311,3 +311,13 @@ html[data-skin="spine"] #footer {
 }
 html[data-skin="spine"] #footer-info { border-top: 1px solid rgba(242,223,174,.3); color: #e7dbc4; }
 html[data-skin="spine"] ::selection { background: #f2dfae; color: #43331f; }
+
+/* ---------- 窄屏修复：书脊在窄屏只留标题，摘要竖排会横向涨破 ---------- */
+@media (max-width: 760px) {
+  html[data-skin="spine"] #main .article-entry,
+  html[data-skin="spine"] #main .article-footer { display: none; }
+  html[data-skin="spine"] #main .article-inner { width: 100%; max-width: 100%; }
+  html[data-skin="spine"] #main article.article-type-post { height: 150px; }
+  html[data-skin="spine"] #main article.article-type-post:nth-child(4n+1) { height: 190px; }
+  html[data-skin="spine"] #main article.article-type-post:nth-child(7n+2) { height: 210px; }
+}

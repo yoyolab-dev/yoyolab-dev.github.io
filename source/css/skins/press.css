@@ -120,3 +120,10 @@ html[data-skin="press"] #page-nav span {
 html[data-skin="press"] #page-nav .current { background: #1a1712; color: #f7f4ec; border-color: #1a1712; }
 html[data-skin="press"] #footer-info { border-top: 3px double #1a1712; color: #5c564a; }
 html[data-skin="press"] ::selection { background: #1a1712; color: #f7f4ec; }
+
+/* ---------- 窄屏修复：索引摘要里的代码块/表格不许撑破页面 ---------- */
+html[data-skin="press"] .article-entry pre,
+html[data-skin="press"] .article-entry .highlight,
+html[data-skin="press"] .article-entry table {
+  max-width: 100%; overflow-x: auto; box-sizing: border-box;
+}
