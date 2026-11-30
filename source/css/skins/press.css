@@ -36,7 +36,7 @@ html[data-skin="press"] #main {
   border-top: 1px solid #1a1712; margin-top: 22px;
 }
 @media (max-width: 900px) {
-  html[data-skin="press"] #main { grid-template-columns: 1fr; gap: 16px; }
+  html[data-skin="press"] #main { grid-template-columns: minmax(0, 1fr); gap: 16px; }
 }
 html[data-skin="press"] .archive-article {
   margin: 0; break-inside: avoid;
@@ -132,3 +132,8 @@ html[data-skin="press"] .article-entry table tr,
 html[data-skin="press"] .article-entry table td {
   max-width: 100%;
 }
+
+/* ---------- 窄屏修复：网格项 min-width:0，防止代码块把栏撑爆 ---------- */
+html[data-skin="press"] #main article.article-type-post,
+html[data-skin="press"] .archive-article { min-width: 0; }
+html[data-skin="press"] #main .article-inner { min-width: 0; overflow-x: auto; }

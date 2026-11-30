@@ -53,7 +53,7 @@ html[data-skin="bento"] #main {
   align-items: start;
 }
 @media (max-width: 760px) {
-  html[data-skin="bento"] #main { grid-template-columns: 1fr; }
+  html[data-skin="bento"] #main { grid-template-columns: minmax(0, 1fr); }
 }
 html[data-skin="bento"] .archive-article {
   margin: 0;                      /* 取消竖排列表的间距 */
@@ -182,3 +182,8 @@ html[data-skin="bento"] .article-entry table tr,
 html[data-skin="bento"] .article-entry table td {
   max-width: 100%;
 }
+
+/* ---------- 窄屏修复：网格项 min-width:0，防止代码块把栏撑爆 ---------- */
+html[data-skin="bento"] #main article.article-type-post,
+html[data-skin="bento"] .archive-article { min-width: 0; }
+html[data-skin="bento"] #main .article-inner { min-width: 0; overflow-x: auto; }
