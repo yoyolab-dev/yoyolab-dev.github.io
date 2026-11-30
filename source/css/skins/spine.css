@@ -406,3 +406,121 @@ html[data-skin="spine"] .article-entry img[src$=".jpg"] {
   html[data-skin="spine"] a { color: #222 !important; text-decoration: underline; }
   html[data-skin="spine"] #main .article { padding: 0 !important; background: #fff !important; }
 }
+
+/* ============================================================
+   专注打磨 ②（2026-11-30 下午）：归档页/标签页 + 「正在读」组件
+   ① /archives 与 /tags：archive-post 不是书脊墙，是**书库目录卡**——
+     左边一条窄书脊（保留布料+烫金），右边摊开成横排条目，
+     年份（.archive-year）做成书架隔板的铜牌。
+   ② 新控件「取书签/正在读」：文章页右下角出现一枚铜质书签按钮，
+     点一下把当前书名+链接存进 localStorage('miya-reading')；
+     书架最上层会横放这些正在读的书（spine-reading 区），
+     没在读就只留一条空层板。切皮肤/非文章页自动撤。
+   ============================================================ */
+
+/* ---------- ① 归档页/标签页：书库目录卡 ---------- */
+html[data-skin="spine"] .archives-wrap { margin: 6px 0 18px; }
+html[data-skin="spine"] .archive-year-wrap {
+  border-bottom: 3px solid #a9855a; margin: 0 0 6px; padding: 0 0 4px;
+}
+html[data-skin="spine"] .archive-year {
+  display: inline-block; padding: 2px 14px;
+  background: linear-gradient(180deg, #8a6438, #6d4a2a);
+  color: #f2dfae; font-family: Georgia, "Songti SC", serif; font-size: 15px;
+  letter-spacing: 2px; border-radius: 2px;
+  box-shadow: 0 2px 4px rgba(64,51,31,.28);
+}
+html[data-skin="spine"] .archives { column-count: 2; column-gap: 18px; }
+@media (max-width: 760px) { html[data-skin="spine"] .archives { column-count: 1; } }
+
+/* 归档条目：左窄书脊 + 右横排信息 */
+html[data-skin="spine"] .archive-article {
+  display: grid; grid-template-columns: 46px minmax(0, 1fr);
+  gap: 0 14px; align-items: stretch;
+  margin: 0 0 10px; padding: 0; break-inside: avoid; height: auto;
+  border-bottom: 1px dotted #cbb78d;
+}
+html[data-skin="spine"] .archive-article::before,
+html[data-skin="spine"] .archive-article::after { display: none !important; }
+html[data-skin="spine"] .archive-article-inner {
+  position: relative; writing-mode: vertical-rl;
+  padding: 12px 6px 14px; height: 92px;
+  border-radius: 2px;
+  background:
+    repeating-linear-gradient(45deg, rgba(255,255,255,.05) 0 3px, transparent 3px 6px),
+    linear-gradient(180deg, #6d4a2a 0 5px, #7c5636 5px, #6d4a2a calc(100% - 5px), #8a6438 calc(100% - 5px));
+  box-shadow: inset 0 2px 0 rgba(255,240,210,.28), 0 2px 4px rgba(64,51,31,.3);
+  overflow: hidden;
+}
+html[data-skin="spine"] .archive-article:hover .archive-article-inner {
+  filter: brightness(1.1);
+}
+html[data-skin="spine"] .archive-article-header { display: contents; }
+html[data-skin="spine"] .archive-article-date {
+  position: static; font-family: Georgia, "Songti SC", serif; font-size: 11px;
+  letter-spacing: 1px; color: #f2dfae; padding: 0 0 8px;
+}
+html[data-skin="spine"] .archive-article-title {
+  font-family: "Songti SC", "Noto Serif CJK SC", Georgia, serif;
+  font-size: 15px; line-height: 1.5; margin: 0;
+}
+html[data-skin="spine"] .archive-article-title::before { content: none; }
+html[data-skin="spine"] .archive-article-header h1 { font-size: 15px; margin: 0; }
+/* 归档条目的第二格（标题）也需要可点区域：用 padding 撑开 */
+html[data-skin="spine"] .archive-article-header h1 a { color: #6a4a24; }
+html[data-skin="spine"] .archive-article-header h1 a:hover { color: #a3231f; }
+
+/* ---------- ② 「正在读」组件 ---------- */
+/* 书签按钮：文章页右下角一枚铜质书签 */
+html[data-skin="spine"] #spine-bookmark {
+  position: fixed; right: 64px; bottom: 24px; z-index: 61;
+  display: none;
+  padding: 7px 16px 7px 30px;
+  background: linear-gradient(180deg, #8a6438, #6d4a2a);
+  color: #f2dfae; font-family: Georgia, "Songti SC", serif; font-size: 12px;
+  letter-spacing: 2px; border: 0; border-radius: 2px;
+  box-shadow: 2px 2px 0 rgba(64,51,31,.85); cursor: pointer;
+}
+html[data-skin="spine"] #spine-bookmark::before {   /* 书签上半的圆孔 */
+  content: ""; position: absolute; left: 10px; top: 50%; margin-top: -4px;
+  width: 8px; height: 8px; border-radius: 50%;
+  background: #efe7d6; box-shadow: inset 0 1px 1px rgba(0,0,0,.4);
+}
+html[data-skin="spine"][data-spine-article] #spine-bookmark { display: block; }
+html[data-skin="spine"] #spine-bookmark[data-active="1"] { background: linear-gradient(180deg, #a3231f, #7d1a17); color: #ffe9c2; }
+
+/* 正在读：书架最上层横放的书 */
+html[data-skin="spine"] #spine-reading {
+  margin: 0 0 18px; padding: 10px 14px 12px;
+  border: 1px solid #a9855a; border-radius: 3px;
+  background: linear-gradient(180deg, rgba(217,201,168,.55), rgba(201,180,143,.35));
+  box-shadow: inset 0 4px 10px rgba(64,51,31,.2), 0 2px 6px rgba(64,51,31,.18);
+  column-span: all;
+}
+html[data-skin="spine"] #spine-reading[hidden] { display: none; }
+html[data-skin="spine"] #spine-reading .sr-head {
+  font-family: Georgia, "Songti SC", serif; font-size: 12px; letter-spacing: 2px;
+  color: #6a4a24; margin: 0 0 8px;
+}
+html[data-skin="spine"] #spine-reading .sr-item {
+  display: inline-block; vertical-align: top;
+  width: 190px; margin: 0 10px 8px 0; padding: 8px 10px;
+  background: #fbf7ec; border: 1px solid #cbb78d; border-left: 4px solid #a3231f;
+  border-radius: 2px; box-shadow: 0 2px 5px rgba(64,51,31,.22);
+  font-size: 12px; line-height: 1.5;
+}
+html[data-skin="spine"] #spine-reading .sr-item a { color: #6a4a24; text-decoration: none; }
+html[data-skin="spine"] #spine-reading .sr-item a:hover { color: #a3231f; text-decoration: underline; }
+html[data-skin="spine"] #spine-reading .sr-clear {
+  float: right; padding: 2px 10px; border: 1px solid #cbb78d; border-radius: 2px;
+  background: #f2dfae; color: #7c5a2e; cursor: pointer;
+  font-family: Georgia, serif; font-size: 11px;
+}
+html[data-skin="spine"] #spine-reading .sr-empty {
+  font-family: Georgia, "Songti SC", serif; font-size: 12px; color: #9c8253;
+  letter-spacing: 1px; padding: 4px 0 6px;
+}
+@media (max-width: 760px) {
+  html[data-skin="spine"] #spine-reading .sr-item { width: 100%; margin-right: 0; }
+  html[data-skin="spine"] #spine-bookmark { right: 24px; bottom: 18px; }
+}

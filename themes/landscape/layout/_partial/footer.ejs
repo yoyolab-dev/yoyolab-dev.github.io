@@ -210,3 +210,85 @@
   });
   if (isLedger()) build();
 })();</script>
+<script>(function(){
+  /* 书脊 Spine 专注打磨②：「取书签 / 正在读」组件
+     - 文章页：右下角铜质书签按钮，点击把 书名+链接 存 localStorage('miya-reading')（最多 6 本）
+     - 首页：书架最上层横放正在读的书（#spine-reading），可单本移除/清空
+     - 只在 data-skin=spine 时活动，切皮肤即撤（不污染别的皮肤） */
+  var KEY = 'miya-reading';
+  var reading = [];
+  var btn = null, shelf = null;
+  function isSpine(){ return document.documentElement.getAttribute('data-skin') === 'spine'; }
+  function isArticle(){ return !!document.querySelector('#main .article, article.article-type-post'); }
+  function load(){
+    try { reading = JSON.parse(localStorage.getItem(KEY) || '[]') || []; }
+    catch(e) { reading = []; }
+  }
+  function save(){
+    try { localStorage.setItem(KEY, JSON.stringify(reading.slice(0, 6))); } catch(e) {}
+  }
+  function addCurrent(){
+    var h = document.querySelector('.article-header h1, .article-title, article.article-type-post .article-title');
+    var title = h ? (h.innerText || h.textContent || '').trim() : document.title;
+    var url = location.pathname;
+    load();
+    if (reading.some(function(r){ return r.url === url; })) { flash('这一本已经在读了'); return; }
+    reading.unshift({title: title, url: url});
+    save(); paint(); flash('取好书签了：' + title);
+  }
+  function remove(i){ load(); reading.splice(i, 1); save(); paint(); }
+  function clearAll(){ reading = []; save(); paint(); }
+  function flash(msg){
+    var t = document.createElement('div');
+    t.textContent = msg;
+    t.style.cssText = 'position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:99;' +
+      'padding:8px 16px;background:#6d4a2a;color:#f2dfae;font-family:Georgia,"Songti SC",serif;' +
+      'font-size:12px;letter-spacing:1px;border-radius:2px;box-shadow:0 3px 10px rgba(64,51,31,.35);';
+    document.body.appendChild(t);
+    setTimeout(function(){ t.remove(); }, 2600);
+  }
+  function paint(){
+    if (!shelf) return;
+    load();
+    if (!reading.length) { shelf.hidden = true; shelf.innerHTML = ''; return; }
+    shelf.hidden = false;
+    var html = '<div class="sr-head">正在读</div><button type="button" class="sr-clear">清空</button>';
+    reading.forEach(function(r, i){
+      html += '<div class="sr-item"><a href="' + r.url + '">' + r.title.replace(/[<>]/g, '') + '</a></div>';
+    });
+    shelf.innerHTML = html;
+    var clearBtn = shelf.querySelector('.sr-clear');
+    if (clearBtn) clearBtn.addEventListener('click', clearAll);
+  }
+  function build(){
+    if (btn || shelf) return;
+    /* 正在读货架：插在 #main 顶部（首页/归档页都能看到） */
+    var main = document.querySelector('#main');
+    if (main) {
+      shelf = document.createElement('div');
+      shelf.id = 'spine-reading';
+      shelf.setAttribute('hidden', '');
+      main.insertBefore(shelf, main.firstChild);
+      load(); paint();
+    }
+    /* 书签按钮：只在文章页出现 */
+    if (isArticle()) {
+      btn = document.createElement('button');
+      btn.type = 'button';
+      btn.id = 'spine-bookmark';
+      btn.textContent = '取书签';
+      btn.title = '把这一本放进「正在读」';
+      btn.setAttribute('aria-label', '把这一本放进正在读');
+      btn.addEventListener('click', addCurrent);
+      document.body.appendChild(btn);
+    }
+  }
+  function teardown(){
+    if (btn) { btn.remove(); btn = null; }
+    if (shelf) { shelf.remove(); shelf = null; }
+  }
+  window.addEventListener('miya-skin-flip', function(e){
+    if (e.detail === 'spine') build(); else teardown();
+  });
+  if (isSpine()) build();
+})();</script>
