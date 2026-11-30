@@ -20,9 +20,9 @@ categories:
 
 ```bash
 cd ~/projects/yoyolab-dev.github.io
-find source/images -name '*.jpg' | wc -l
+find source/images -name '*.jpg' ! -name 'webp-avif-image-savings.jpg' | wc -l
 # 199
-find source/images -name '*.jpg' -printf '%s\n' | awk '{s+=$1} END {print s}'
+find source/images -name '*.jpg' ! -name 'webp-avif-image-savings.jpg' -printf '%s\n' | awk '{s+=$1} END {print s}'
 # 26461803
 ```
 
