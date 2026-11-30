@@ -112,7 +112,8 @@
   /* 书脊 Spine 皮肤组件③：朱红书签带（阅读进度）+ 文章页标记 data-spine-article */
   var ribbon = null;
   function isSpine(){ return document.documentElement.getAttribute('data-skin') === 'spine'; }
-  function hasArticle(){ return !!document.querySelector('#main .article, article.article-type-post'); }
+  function isArticlePage(){ return !!document.querySelector('#main .article .article-header h1, #main .article .article-title, .article-entry'); }
+  function hasArticle(){ return isArticlePage(); }
   function build(){
     if (ribbon) return;
     ribbon = document.createElement('div');
@@ -151,7 +152,7 @@
   /* 琴谱 Score 皮肤组件③：渐强条 crescendo（阅读进度）+ 文章页标记 data-score-article */
   var bar = null;
   function isScore(){ return document.documentElement.getAttribute('data-skin') === 'score'; }
-  function hasArticle(){ return !!document.querySelector('#main .article, article.article-type-post'); }
+  function hasArticle(){ return !!document.querySelector('#main .article .article-header h1, #main .article .article-title, .article-entry'); }
   function build(){
     if (bar) return;
     bar = document.createElement('div');
@@ -183,7 +184,7 @@
   /* 表格 Ledger 皮肤组件③：右下角"合计"胶囊（篇数+总字数） */
   var pill = null;
   function isLedger(){ return document.documentElement.getAttribute('data-skin') === 'ledger'; }
-  function hasArticle(){ return !!document.querySelector('#main .article, article.article-type-post'); }
+  function hasArticle(){ return !!document.querySelector('#main .article .article-header h1, #main .article .article-title, .article-entry'); }
   function build(){
     if (pill) return;
     var arts = document.querySelectorAll('#main article.article-type-post, #main .archive-article');
@@ -299,7 +300,8 @@
      - 只在书脊皮肤下构建，切皮肤即撤 */
   var find = null, input = null, count = null, pops = [];
   function isSpine(){ return document.documentElement.getAttribute('data-skin') === 'spine'; }
-  function isIndex(){ return !!document.querySelector('#main article.article-type-post, #main .archive-article'); }
+  function isArticlePage(){ return !!document.querySelector('#main .article .article-header h1, #main .article .article-title, .article-entry'); }
+  function isIndex(){ return !!document.querySelector('#main article.article-type-post, #main .archive-article') && !isArticlePage(); }
   function build(){
     if (find) return;
     var main = document.querySelector('#main');
@@ -366,7 +368,7 @@
   var READ_KEY = 'miya-readpos';
   var mark = null, saveTimer = null;
   function isSpine(){ return document.documentElement.getAttribute('data-skin') === 'spine'; }
-  function isIndex(){ return !!document.querySelector('#main article.article-type-post, #main .archive-article'); }
+  function isIndex(){ return !!document.querySelector('#main article.article-type-post, #main .archive-article') && !isArticlePage(); }
   function catOf(card){
     var a = card.querySelector('.article-category a, .article-meta a[href*="/categories/"], a[href*="/categories/"]');
     return a ? (a.innerText || '').trim() : '手账';
