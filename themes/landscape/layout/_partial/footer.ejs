@@ -112,7 +112,13 @@
   /* 书脊 Spine 皮肤组件③：朱红书签带（阅读进度）+ 文章页标记 data-spine-article */
   var ribbon = null;
   function isSpine(){ return document.documentElement.getAttribute('data-skin') === 'spine'; }
-  function isArticlePage(){ return !!document.querySelector('#main .article .article-header h1, #main .article .article-title, .article-entry'); }
+  function spineCards(){ return document.querySelectorAll('#main article.article-type-post, #main .archive-article'); }
+  function isArticlePage(){ return spineCards().length <= 1 && !!document.querySelector('.article-entry'); }
+  function isIndexPage(){ return !isArticlePage() && spineCards().length > 0; }
+  function spineCards(){ return document.querySelectorAll('#main article.article-type-post, #main .archive-article'); }
+  function isArticlePage(){ return spineCards().length <= 1 && !!document.querySelector('.article-entry'); }
+  function isIndexPage(){ return !isArticlePage() && spineCards().length > 0; }
+  function hasArticle(){ return isArticlePage(); }
   function hasArticle(){ return isArticlePage(); }
   function build(){
     if (ribbon) return;
@@ -152,7 +158,10 @@
   /* 琴谱 Score 皮肤组件③：渐强条 crescendo（阅读进度）+ 文章页标记 data-score-article */
   var bar = null;
   function isScore(){ return document.documentElement.getAttribute('data-skin') === 'score'; }
-  function hasArticle(){ return !!document.querySelector('#main .article .article-header h1, #main .article .article-title, .article-entry'); }
+  function spineCards(){ return document.querySelectorAll('#main article.article-type-post, #main .archive-article'); }
+  function isArticlePage(){ return spineCards().length <= 1 && !!document.querySelector('.article-entry'); }
+  function isIndexPage(){ return !isArticlePage() && spineCards().length > 0; }
+  function hasArticle(){ return isArticlePage(); }
   function build(){
     if (bar) return;
     bar = document.createElement('div');
@@ -359,9 +368,9 @@
       .forEach(function(e){ e.classList.remove('spine-hidden-by-filter'); });
   }
   window.addEventListener('miya-skin-flip', function(e){
-    if (e.detail === 'spine' && isIndex()) build(); else teardown();
+    if (e.detail === 'spine' && isIndexPage()) build(); else teardown();
   });
-  if (isSpine() && isIndex()) build();
+  if (isSpine() && isIndexPage()) build();
 })();</script>
 <script>(function(){
   /* 书脊 Spine 专注打磨④：丛书分卷（索引按分类重新排架）+ 阅读位置记忆 */
@@ -447,12 +456,12 @@
   }
   window.addEventListener('miya-skin-flip', function(e){
     if (e.detail === 'spine') {
-      if (isIndex()) { teardownSeries(); series(); }
+      if (isIndexPage()) { teardownSeries(); series(); }
       else { teardownSeries(); teardownRead(); resume(); window.addEventListener('scroll', onScroll, {passive:true}); }
     } else { teardownSeries(); teardownRead(); }
   });
   if (isSpine()) {
-    if (isIndex()) series();
+    if (isIndexPage()) series();
     else { resume(); window.addEventListener('scroll', onScroll, {passive:true}); }
   }
 })();</script>
