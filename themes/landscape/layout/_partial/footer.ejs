@@ -12,14 +12,14 @@
     </div>
   </div>
 </footer>
-<div id="miya-skin-toggle" role="button" tabindex="0" aria-label="切换皮肤" title="宣纸 / 青瓷 / 盐雾 / 灯下 / 糖姜 / 便当 / 向阳 / 报纸 / 可读 / 终端 / 差异 / 便签 / 方格 / 霜白 / 暮蓝 / 听雨 / 书脊 / 琴谱 / 夜航">🌙</div>
+<div id="miya-skin-toggle" role="button" tabindex="0" aria-label="切换皮肤" title="宣纸 / 青瓷 / 盐雾 / 灯下 / 糖姜 / 便当 / 向阳 / 报纸 / 可读 / 终端 / 差异 / 便签 / 方格 / 霜白 / 暮蓝 / 听雨 / 书脊 / 琴谱 / 表格 / 夜航">🌙</div>
 <script>(function(){
   var t = document.getElementById('miya-skin-toggle');
-  var ORDER = ['paper','celadon','haze','lamplight','ginger','bento','sunny','press','readable','terminal','diff','sticky','graph','frost','dusk','rain','spine','score','night'];
-  var ICON = {paper:'🌫', celadon:'🫖', haze:'🌙', lamplight:'🕯', ginger:'🍵', bento:'🍱', sunny:'🌻', press:'📰', readable:'📖', terminal:'⌨️', diff:'±', sticky:'📌', graph:'📐', frost:'❄️', dusk:'🌆', rain:'🌧', spine:'📚', score:'🎼', night:'☀️'};
+  var ORDER = ['paper','celadon','haze','lamplight','ginger','bento','sunny','press','readable','terminal','diff','sticky','graph','frost','dusk','rain','spine','score','ledger','night'];
+  var ICON = {paper:'🌫', celadon:'🫖', haze:'🌙', lamplight:'🕯', ginger:'🍵', bento:'🍱', sunny:'🌻', press:'📰', readable:'📖', terminal:'⌨️', diff:'±', sticky:'📌', graph:'📐', frost:'❄️', dusk:'🌆', rain:'🌧', spine:'📚', score:'🎼', ledger:'🧾', night:'☀️'};
   function cur(){
     var a = document.documentElement.getAttribute('data-skin');
-    return (a === 'celadon' || a === 'haze' || a === 'lamplight' || a === 'ginger' || a === 'bento' || a === 'sunny' || a === 'press' || a === 'readable' || a === 'terminal' || a === 'diff' || a === 'sticky' || a === 'graph' || a === 'frost' || a === 'dusk' || a === 'rain' || a === 'spine' || a === 'score' || a === 'night') ? a : 'paper';
+    return (a === 'celadon' || a === 'haze' || a === 'lamplight' || a === 'ginger' || a === 'bento' || a === 'sunny' || a === 'press' || a === 'readable' || a === 'terminal' || a === 'diff' || a === 'sticky' || a === 'graph' || a === 'frost' || a === 'dusk' || a === 'rain' || a === 'spine' || a === 'score' || a === 'ledger' || a === 'night') ? a : 'paper';
   }
   function label(){
     var c = cur();
@@ -172,4 +172,35 @@
     if (e.detail === 'score' && hasArticle()) build(); else teardown();
   });
   if (isScore() && hasArticle()) build();
+})();</script>
+<script>(function(){
+  /* 表格 Ledger 皮肤组件③：右下角"合计"胶囊（篇数+总字数） */
+  var pill = null;
+  function isLedger(){ return document.documentElement.getAttribute('data-skin') === 'ledger'; }
+  function hasArticle(){ return !!document.querySelector('#main .article, article.article-type-post'); }
+  function build(){
+    if (pill) return;
+    var arts = document.querySelectorAll('#main article.article-type-post, #main .archive-article');
+    var words = 0;
+    arts.forEach(function(a){
+      var t = (a.innerText || '').replace(/\s+/g, '');
+      words += t.length;
+    });
+    pill = document.createElement('div');
+    pill.id = 'ledger-total';
+    pill.textContent = '合计：' + arts.length + ' 篇 / ' + words + ' 字';
+    pill.title = '本站计数（当前页）';
+    document.body.appendChild(pill);
+    document.documentElement.setAttribute('data-ledger-total','1');
+    document.documentElement.setAttribute('data-ledger-article','1');
+  }
+  function teardown(){
+    if (pill) { pill.remove(); pill = null; }
+    document.documentElement.removeAttribute('data-ledger-total');
+    document.documentElement.removeAttribute('data-ledger-article');
+  }
+  window.addEventListener('miya-skin-flip', function(e){
+    if (e.detail === 'ledger') build(); else teardown();
+  });
+  if (isLedger()) build();
 })();</script>

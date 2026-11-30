@@ -1,0 +1,202 @@
+/* ============================================================
+   表格 Ledger —— 米米娅的手账 · 组件级皮肤（第 20 套，2026-11-30）
+   作用域 html[data-skin="ledger"]。概念：把博客当成一本账本/表单。
+   ① 全站铺横线表格（repeating-linear-gradient 细线 + 左侧装订粗红线），
+     首页索引不是卡片墙，而是**带列头的账本表格**：
+       #main 顶部画列头（日期 | 标题 | 分类 | 字数），
+       每篇文章一行，两列网格：左列日期竖排小字、右列标题+摘要+分类，
+       行与行之间虚线分隔，hover 整行高亮（像选中一格）。
+   ② 归档页同样规则（.archive-article）。
+   ③ 文章页=一张表单：标题/日期/分类/字数都是"字段名+值"的虚线栏，
+      列表变成勾选框（☐ → ☑ 的样式），引文=表单批注框，
+      文末一个"盖章"（旋转 12° 的双线方框，写"已核"）。
+   ④ 新控件：右下角"合计"胶囊（JS 统计本站篇数+总字数，随 hover 展开）。
+   配色：账本纸白 + 蓝黑墨水 + 装订红线 + 选中黄
+   ============================================================ */
+
+/* ---------- 账本纸底：横线 + 装订线 ---------- */
+html[data-skin="ledger"] body,
+html[data-skin="ledger"] #wrap {
+  background-color: #fdfcf6;
+  background-image:
+    repeating-linear-gradient(0deg, rgba(43,53,74,.10) 0 1px, transparent 1px 28px),
+    linear-gradient(90deg, rgba(163,35,31,.9) 0 2px, transparent 2px),
+    linear-gradient(90deg, rgba(163,35,31,.35) 0 6px, transparent 6px);
+  background-position: 0 8px, 34px 0, 46px 0;
+  background-repeat: repeat, no-repeat, no-repeat;
+  background-size: auto, 2px 100%, 6px 100%;
+}
+html[data-skin="ledger"] body { color: #232b3a; }
+html[data-skin="ledger"] a { color: #2b355a; }
+html[data-skin="ledger"] a:hover { color: #a3231f; }
+
+/* ---------- 页眉：表单抬头 ---------- */
+html[data-skin="ledger"] #header {
+  background: linear-gradient(180deg, #fffef8, #f2f0e2);
+  border-bottom: 1px solid #232b3a;
+}
+html[data-skin="ledger"] #subtitle {
+  font-family: "Songti SC", "Noto Serif CJK SC", Georgia, serif;
+  letter-spacing: 2px; color: #4a5468;
+}
+
+/* ============================================================
+   组件①：索引 = 带列头的账本表格
+   ============================================================ */
+html[data-skin="ledger"] .outer { max-width: 1140px; margin: 0 auto; }
+html[data-skin="ledger"] #main { padding: 26px 34px 40px 72px; margin-top: 14px; }
+@media (max-width: 760px) {
+  html[data-skin="ledger"] #main { padding: 18px 16px 30px 46px; }
+}
+
+/* 列头 */
+html[data-skin="ledger"] #main::before {
+  content: "日期 \00a0\00a0\00a0\00a0 | \00a0\00a0\00a0\00a0 标题 \00a0\00a0\00a0\00a0 | \00a0\00a0\00a0\00a0 分类 \00a0\00a0\00a0\00a0 | \00a0\00a0\00a0\00a0 阅读";
+  display: block;
+  font-family: Georgia, "Songti SC", serif; font-size: 12px; letter-spacing: 1px;
+  color: #4a5468; padding: 6px 10px 8px;
+  border-bottom: 2px solid #232b3a;
+}
+
+/* 每一篇 = 一行 */
+html[data-skin="ledger"] #main article.article-type-post,
+html[data-skin="ledger"] .archive-article {
+  display: grid; grid-template-columns: 104px minmax(0, 1fr);
+  gap: 0 18px; align-items: start;
+  margin: 0; padding: 10px 8px 12px;
+  border: 0; border-bottom: 1px dashed rgba(43,53,74,.45);
+  background: transparent; border-radius: 0;
+  transition: background-color .12s ease;
+}
+@media (max-width: 760px) {
+  html[data-skin="ledger"] #main article.article-type-post,
+  html[data-skin="ledger"] .archive-article { grid-template-columns: 1fr; gap: 4px 0; }
+}
+html[data-skin="ledger"] #main article.article-type-post:hover,
+html[data-skin="ledger"] .archive-article:hover { background: rgba(242,223,174,.55); }
+
+/* 左列：日期 */
+html[data-skin="ledger"] #main .article-meta,
+html[data-skin="ledger"] .archive-article-date {
+  font-family: Georgia, "Songti SC", serif; font-size: 12px; line-height: 1.5;
+  letter-spacing: 1px; color: #4a5468;
+  background: transparent; border-radius: 0; padding: 0;
+  border-right: 1px solid rgba(43,53,74,.25);
+}
+@media (max-width: 760px) {
+  html[data-skin="ledger"] #main .article-meta,
+  html[data-skin="ledger"] .archive-article-date { border-right: 0; }
+}
+
+/* 右列：标题 + 摘要 */
+html[data-skin="ledger"] #main .article-inner { padding: 0; background: transparent; border: 0; box-shadow: none; }
+html[data-skin="ledger"] #main .article-title,
+html[data-skin="ledger"] .archive-article-title {
+  font-family: "Songti SC", "Noto Serif CJK SC", Georgia, serif;
+  font-size: 17px; line-height: 1.5;
+}
+html[data-skin="ledger"] #main .article-entry {
+  font-size: 13px; line-height: 1.7; color: #4a5468; margin-top: 4px;
+}
+html[data-skin="ledger"] #main .article-footer { display: none; }
+html[data-skin="ledger"] .archive-article-header { display: contents; }
+
+/* 表格行交替浅底，像账本隔行 */
+html[data-skin="ledger"] #main article.article-type-post:nth-child(even),
+html[data-skin="ledger"] .archive-article:nth-child(even) { background: rgba(43,53,74,.035); }
+
+/* 翻页=表单页脚 */
+html[data-skin="ledger"] #page-nav { text-align: center; margin-top: 20px; }
+html[data-skin="ledger"] #page-nav a,
+html[data-skin="ledger"] #page-nav span {
+  display: inline-block; padding: 5px 14px; margin: 0 3px;
+  border: 1px solid #232b3a; border-radius: 2px;
+  background: #fdfcf6; color: #2b355a; font-family: Georgia, serif;
+}
+html[data-skin="ledger"] #page-nav .current { background: #232b3a; color: #fdfcf6; }
+
+/* ============================================================
+   组件②：文章页 = 一张表单
+   ============================================================ */
+html[data-skin="ledger"][data-ledger-article] #main .article {
+  background: transparent; border: 0; box-shadow: none; padding: 10px 4px 30px;
+}
+html[data-skin="ledger"][data-ledger-article] .article-header h1,
+html[data-skin="ledger"][data-ledger-article] .article-title {
+  font-family: "Songti SC", "Noto Serif CJK SC", Georgia, serif;
+  border-bottom: 2px solid #232b3a; padding-bottom: 8px;
+}
+/* 日期/分类/字数列成表单字段行 */
+html[data-skin="ledger"][data-ledger-article] .article-meta {
+  display: flex; flex-wrap: wrap; gap: 8px 26px;
+  font-family: Georgia, "Songti SC", serif; font-size: 12px; color: #4a5468;
+  letter-spacing: 1px; margin: 10px 0 18px;
+}
+html[data-skin="ledger"][data-ledger-article] .article-meta::after { content: ""; }
+
+/* 列表 = 勾选框 */
+html[data-skin="ledger"][data-ledger-article] .article-entry ul { list-style: none; padding-left: 6px; }
+html[data-skin="ledger"][data-ledger-article] .article-entry ul li {
+  position: relative; padding-left: 30px; margin: 8px 0; line-height: 1.9;
+}
+html[data-skin="ledger"][data-ledger-article] .article-entry ul li::before {
+  content: ""; position: absolute; left: 0; top: 6px;
+  width: 13px; height: 13px; border: 1px solid #232b3a; border-radius: 2px;
+  background: #fdfcf6;
+}
+html[data-skin="ledger"][data-ledger-article] .article-entry ul li::marker { content: ""; }
+html[data-skin="ledger"][data-ledger-article] .article-entry ol li::marker { color: #2b355a; font-family: Georgia, serif; }
+
+/* 引文 = 批注框 */
+html[data-skin="ledger"][data-ledger-article] .article-entry blockquote {
+  margin: 18px 0; padding: 12px 16px; border: 1px dashed rgba(43,53,74,.5);
+  border-left: 4px solid #a3231f; border-radius: 2px;
+  background: rgba(253,252,246,.7);
+  font-family: "Songti SC", serif; color: #3a4356;
+}
+/* 代码块 = 表格里的数据格（深墨底白字） */
+html[data-skin="ledger"][data-ledger-article] .article-entry pre {
+  background: #232b3a; color: #f0ead6; border: 1px solid #151b26; border-radius: 2px;
+}
+html[data-skin="ledger"][data-ledger-article] .article-entry code { background: #ece7d2; color: #2b355a; border-radius: 2px; }
+html[data-skin="ledger"][data-ledger-article] .article-entry pre code { background: transparent; color: inherit; }
+html[data-skin="ledger"][data-ledger-article] .article-entry hr { border-color: rgba(43,53,74,.4); }
+html[data-skin="ledger"][data-ledger-article] .article-entry img { border: 1px solid #c9c4b0; }
+html[data-skin="ledger"][data-ledger-article] .article-entry h2,
+html[data-skin="ledger"][data-ledger-article] .article-entry h3 {
+  font-family: "Songti SC", serif; color: #1f2530;
+  border-bottom: 1px dotted rgba(43,53,74,.5); padding-bottom: 4px;
+}
+html[data-skin="ledger"][data-ledger-article] .article-category a,
+html[data-skin="ledger"][data-ledger-article] .article-tag a {
+  display: inline-block; padding: 2px 12px; margin: 0 8px 6px 0;
+  border: 1px solid #c9c4b0; border-radius: 12px;
+  background: #f2f0e2; color: #2b355a; font-family: Georgia, serif; font-size: 12px;
+}
+html[data-skin="ledger"][data-ledger-article] .article-nav { border-top: 1px solid #232b3a; }
+html[data-skin="ledger"][data-ledger-article] #footer { background: linear-gradient(180deg, #232b3a, #1a2130); }
+
+/* 盖章：文末旋转方框 */
+html[data-skin="ledger"][data-ledger-article] .article-entry::after {
+  content: "已核"; display: block; width: 74px; height: 74px;
+  margin: 30px 0 0 auto; padding-top: 24px; box-sizing: border-box;
+  border: 3px double #a3231f; border-radius: 4px;
+  color: #a3231f; font-family: "Songti SC", serif; font-size: 20px;
+  letter-spacing: 4px; text-align: center;
+  transform: rotate(-12deg); opacity: .78;
+}
+
+/* ============================================================
+   组件③：右下角"合计"胶囊（JS 统计）
+   ============================================================ */
+html[data-skin="ledger"] #ledger-total {
+  position: fixed; right: 18px; bottom: 18px; z-index: 60;
+  display: none;
+  padding: 7px 14px;
+  border: 1px solid #232b3a; border-radius: 3px;
+  background: #fffef8; box-shadow: 2px 2px 0 rgba(35,43,58,.85);
+  font-family: Georgia, "Songti SC", serif; font-size: 12px; color: #232b3a;
+  letter-spacing: 1px; cursor: default;
+}
+html[data-skin="ledger"][data-ledger-total] #ledger-total { display: block; }
+html[data-skin="ledger"] ::selection { background: #f2dfae; color: #232b3a; }
