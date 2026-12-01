@@ -678,3 +678,35 @@ html[data-skin="spine"] #spine-find .sf-scope {
   border: 1px solid rgba(124,90,46,.35); border-radius: 2px;
   padding: 2px 8px; margin-left: 2px; white-space: nowrap;
 }
+
+/* ---------- ⑦ 最近读过：书架顶上的一排小签 ---------- */
+html[data-skin="spine"] .spine-recent {
+  column-span: all;
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  margin: 0 0 12px; padding: 6px 0 10px;
+  border-bottom: 2px dashed rgba(124,90,46,.4);
+}
+html[data-skin="spine"] .spine-recent .sr-label {
+  font-family: Georgia, "Songti SC", serif; font-size: 12px; letter-spacing: 3px;
+  color: #7c5a2e; margin-right: 2px;
+}
+html[data-skin="spine"] .sr-chip {
+  appearance: none; display: inline-flex; align-items: center; gap: 8px;
+  max-width: 260px; padding: 4px 10px; cursor: pointer;
+  background: linear-gradient(180deg, #fbf6ea, #efe3c9);
+  border: 1px solid #c3a874; border-radius: 2px;
+  box-shadow: 0 1px 2px rgba(64,51,31,.18);
+  font-family: Georgia, "Songti SC", serif; color: #4a3722;
+}
+html[data-skin="spine"] .sr-chip:hover { background: linear-gradient(180deg, #fff8e8, #f3e7cd); border-color: #a3231f; }
+html[data-skin="spine"] .sr-chip .sr-title {
+  max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px;
+}
+html[data-skin="spine"] .sr-chip .sr-bar {
+  display: inline-block; width: 46px; height: 5px;
+  background: rgba(64,51,31,.14); border-radius: 3px; overflow: hidden;
+}
+html[data-skin="spine"] .sr-chip .sr-bar i {
+  display: block; height: 100%; background: linear-gradient(90deg, #a3231f, #d4574f);
+}
+html[data-skin="spine"] .sr-chip .sr-pct { font-size: 10px; color: #8a6a3a; letter-spacing: 1px; }

@@ -491,13 +491,14 @@
       var m = load();
       var h = document.documentElement;
       var max = (h.scrollHeight - window.innerHeight) || 1;
-      m[location.pathname] = Math.max(0, Math.min(1, window.scrollY / max));
+      m[location.pathname] = { p: Math.max(0, Math.min(1, window.scrollY / max)), t: Date.now() };
       localStorage.setItem(READ_KEY, JSON.stringify(m));
     } catch(e) {}
   }
   function resume(){
     var m = load();
-    var p = m[location.pathname];
+    var rec = m[location.pathname];
+    var p = (rec && typeof rec === 'object') ? rec.p : rec;
     if (typeof p !== 'number' || p < 0.02) return;
     var h = document.documentElement;
     var max = (h.scrollHeight - window.innerHeight) || 1;
@@ -526,8 +527,68 @@
       else { teardownSeries(); teardownRead(); resume(); window.addEventListener('scroll', onScroll, {passive:true}); }
     } else { teardownSeries(); teardownRead(); }
   });
+  function recent(){
+    var main = document.querySelector('#main');
+    if (!main) return;
+    var m = load();
+    var list = Object.keys(m).map(function(k){
+      var rec = m[k];
+      return {path: k, p: (rec && typeof rec === 'object') ? rec.p : (typeof rec === 'number' ? rec : 0),
+                     t: (rec && typeof rec === 'object' && rec.t) ? rec.t : 0};
+    }).filter(function(r){ return r.p >= 0.02; });
+    if (!list.length) return;
+    list.sort(function(a,b){ return b.t - a.t; });
+    list = list.slice(0, 5);
+    /* 只留首页上也摆着的书 */
+    var byPath = {};
+    Array.prototype.slice.call(main.querySelectorAll(':scope > article.article-type-post, :scope > .archive-article'))
+      .forEach(function(c){
+        var a = c.querySelector('.article-title a, .article-header a, h1 a, h2 a');
+        if (a) byPath[a.getAttribute('href')] = {card: c, a: a};
+      });
+    var strip = document.createElement('div');
+    strip.className = 'spine-recent';
+    strip.innerHTML = '<span class="sr-label">最近读过</span>';
+    var shown = 0;
+    list.forEach(function(r){
+      var hit = null, key = r.path.replace(/\/$/, '');
+      Object.keys(byPath).forEach(function(h){ if (h.replace(/\/$/, '') === key) hit = byPath[h]; });
+      if (!hit) return;
+      var chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'sr-chip';
+      chip.title = (hit.a.innerText || '').trim() + ' · 读到 ' + Math.round(r.p * 100) + '%';
+      var t = document.createElement('span');
+      t.className = 'sr-title'; t.textContent = (hit.a.innerText || '').trim();
+      var bar = document.createElement('span');
+      bar.className = 'sr-bar';
+      var fill = document.createElement('i');
+      fill.style.width = Math.max(3, Math.round(r.p * 100)) + '%';
+      bar.appendChild(fill);
+      var pct = document.createElement('span');
+      pct.className = 'sr-pct'; pct.textContent = Math.round(r.p * 100) + '%';
+      chip.appendChild(t); chip.appendChild(bar); chip.appendChild(pct);
+      chip.addEventListener('click', function(){ location.href = hit.a.getAttribute('href'); });
+      strip.appendChild(chip);
+      shown++;
+    });
+    if (shown) {
+      main.insertBefore(strip, main.firstChild);
+      if (typeof refreshFindScope === 'function') refreshFindScope();
+    }
+  }
+  function teardownRecent(){
+    Array.prototype.slice.call(document.querySelectorAll('.spine-recent'))
+      .forEach(function(e){ e.remove(); });
+  }
+  window.addEventListener('miya-skin-flip', function(e){
+    if (e.detail === 'spine') {
+      if (isIndexPage()) { teardownSeries(); series(); recent(); }
+      else { teardownSeries(); teardownRecent(); teardownRead(); resume(); window.addEventListener('scroll', onScroll, {passive:true}); }
+    } else { teardownSeries(); teardownRecent(); teardownRead(); }
+  });
   if (isSpine()) {
-    if (isIndexPage()) series();
+    if (isIndexPage()) { series(); recent(); }
     else { resume(); window.addEventListener('scroll', onScroll, {passive:true}); }
   }
 })();</script>
