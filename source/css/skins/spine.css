@@ -652,3 +652,21 @@ html[data-skin="spine"] .spine-resume::after {
   html[data-skin="spine"] #main .article-inner,
   html[data-skin="spine"] #main .archive-article-inner { max-width: 100%; width: auto; }
 }
+
+/* ---------- 丛书铜牌可点：筛选只看这一丛 ---------- */
+html[data-skin="spine"] .spine-series .ss-tag { cursor: pointer; border: 0; font: inherit; }
+html[data-skin="spine"] .spine-series .ss-tag:hover { background: linear-gradient(180deg, #a3763f, #7c5636); }
+html[data-skin="spine"] .spine-series .ss-tag[aria-pressed="true"] {
+  background: linear-gradient(180deg, #a3231f, #7d1a17);
+  box-shadow: 0 0 0 2px rgba(163,35,31,.25), 0 2px 4px rgba(64,51,31,.28);
+}
+html[data-skin="spine"] .spine-filterbar { column-span: all; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 0 0 10px; padding: 4px 0 8px; border-bottom: 2px solid #a9855a; }
+html[data-skin="spine"] .spine-filterbar[hidden] { display: none; }
+html[data-skin="spine"] .spine-filterbar .sf-note { font-family: Georgia, "Songti SC", serif; font-size: 12px; letter-spacing: 2px; color: #7c5a2e; }
+html[data-skin="spine"] .spine-filterbar .sf-showall {
+  appearance: none; border: 1px solid #a9855a; background: #f2e6cd; color: #6d4a2a;
+  font-family: Georgia, "Songti SC", serif; font-size: 12px; letter-spacing: 2px;
+  padding: 3px 12px; border-radius: 2px; cursor: pointer;
+}
+html[data-skin="spine"] .spine-filterbar .sf-showall:hover { background: #e5d3ad; }
+html[data-skin="spine"] .spine-hidden { display: none !important; }

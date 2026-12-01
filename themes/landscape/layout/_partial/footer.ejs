@@ -376,7 +376,7 @@
 <script>(function(){
   /* 书脊 Spine 专注打磨④：丛书分卷（索引按分类重新排架）+ 阅读位置记忆 */
   var READ_KEY = 'miya-readpos';
-  var mark = null, saveTimer = null;
+  var mark = null, saveTimer = null, filterBar = null, active = null;
   function isSpine(){ return document.documentElement.getAttribute('data-skin') === 'spine'; }
   function spineCards(){ return document.querySelectorAll('#main article.article-type-post, #main .archive-article'); }
   function isArticlePage(){ return spineCards().length <= 1 && !!document.querySelector('.article-entry'); }
@@ -406,15 +406,62 @@
       var tag = document.createElement('div');
       tag.className = 'spine-series';
       tag.innerHTML = '<span class="ss-tag"></span><span class="ss-n"></span>';
-      tag.querySelector('.ss-tag').textContent = g.name;
+      var label = tag.querySelector('.ss-tag');
+      label.textContent = g.name;
+      label.type = 'button';
+      label.setAttribute('aria-pressed', 'false');
+      label.title = '只看《' + g.name + '》';
+      label.addEventListener('click', function(){ filter(g.name); });
       tag.querySelector('.ss-n').textContent = g.items.length + ' 本';
       main.insertBefore(tag, anchor);
       g.items.forEach(function(c){ main.insertBefore(c, anchor); });
     });
   }
+  function teardownFilter(){
+    if (filterBar) { filterBar.remove(); filterBar = null; }
+    active = null;
+  }
+  function ensureBar(){
+    if (filterBar) return filterBar;
+    filterBar = document.createElement('div');
+    filterBar.className = 'spine-filterbar';
+    filterBar.hidden = true;
+    filterBar.innerHTML = '<span class="sf-note"></span>' +
+                          '<button type="button" class="sf-showall">看全部</button>';
+    var main = document.querySelector('#main');
+    main.insertBefore(filterBar, main.firstChild);
+    filterBar.querySelector('.sf-showall').addEventListener('click', function(){ filter(null); });
+    return filterBar;
+  }
+  function filter(name){
+    var main = document.querySelector('#main');
+    if (!main) return;
+    var tags = main.querySelectorAll('.spine-series .ss-tag');
+    if (!name) {
+      Array.prototype.forEach.call(main.querySelectorAll('.spine-hidden'), function(e){ e.classList.remove('spine-hidden'); });
+      Array.prototype.forEach.call(tags, function(t){ t.setAttribute('aria-pressed', 'false'); });
+      if (filterBar) { filterBar.hidden = true; filterBar.querySelector('.sf-note').textContent = ''; }
+      active = null;
+      return;
+    }
+    active = name;
+    var cards = main.querySelectorAll(':scope > article.article-type-post, :scope > .archive-article');
+    var cardsArr = Array.prototype.slice.call(cards);
+    var visible = 0;
+    cardsArr.forEach(function(c){
+      var inIt = catOf(c) === name;
+      c.classList.toggle('spine-hidden', !inIt);
+      if (inIt) visible++;
+    });
+    Array.prototype.forEach.call(tags, function(t){ t.setAttribute('aria-pressed', String(t.textContent === name)); });
+    var bar = ensureBar();
+    bar.hidden = false;
+    bar.querySelector('.sf-note').textContent = '只看《' + name + '》· ' + visible + ' 本';
+  }
   function teardownSeries(){
     Array.prototype.slice.call(document.querySelectorAll('.spine-series'))
       .forEach(function(e){ e.remove(); });
+    teardownFilter();
   }
   /* ---- 阅读位置记忆 ---- */
   function load(){
