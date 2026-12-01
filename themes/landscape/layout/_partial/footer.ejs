@@ -507,6 +507,10 @@
     if (!entry) return;
     mark = document.createElement('div');
     mark.className = 'spine-resume';
+    mark.setAttribute('role', 'button');
+    mark.setAttribute('tabindex', '0');
+    mark.setAttribute('title', '点一下：回到这篇开头');
+    mark.addEventListener('click', function(){ window.scrollTo({top: 0, behavior: 'smooth'}); });
     entry.insertBefore(mark, entry.firstChild);
     var entryAbs = entry.getBoundingClientRect().top + window.scrollY;
     var off = Math.max(0, Math.min(y - entryAbs - 40, entry.getBoundingClientRect().height - 20));
@@ -554,6 +558,8 @@
       var hit = null, key = r.path.replace(/\/$/, '');
       Object.keys(byPath).forEach(function(h){ if (h.replace(/\/$/, '') === key) hit = byPath[h]; });
       if (!hit) return;
+      /* 读完了（≥97%）就给它盖个已读章 */
+      hit.card.classList.toggle('spine-done', r.p >= 0.97);
       var chip = document.createElement('button');
       chip.type = 'button';
       chip.className = 'sr-chip';

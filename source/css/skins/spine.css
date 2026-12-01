@@ -710,3 +710,22 @@ html[data-skin="spine"] .sr-chip .sr-bar i {
   display: block; height: 100%; background: linear-gradient(90deg, #a3231f, #d4574f);
 }
 html[data-skin="spine"] .sr-chip .sr-pct { font-size: 10px; color: #8a6a3a; letter-spacing: 1px; }
+
+/* ---------- ⑧ 已读章：读完整本才盖，旋转 12° 的小红戳 ---------- */
+html[data-skin="spine"] #main article.article-type-post.spine-done::after,
+html[data-skin="spine"] #main .archive-article.spine-done::after {
+  content: "已读";
+  position: absolute; right: 8px; top: 50%;
+  transform: translateY(-50%) rotate(-14deg);
+  padding: 2px 8px;
+  background: rgba(163,35,31,.92); color: #ffe9c2;
+  font-family: Georgia, "Songti SC", serif; font-size: 11px; letter-spacing: 2px;
+  border-radius: 2px; box-shadow: 0 1px 3px rgba(64,51,31,.4);
+  z-index: 3; pointer-events: none;
+}
+html[data-skin="spine"] #main article.article-type-post.spine-done .article-inner,
+html[data-skin="spine"] #main .archive-article.spine-done .archive-article-inner {
+  border-color: rgba(163,35,31,.55);
+}
+html[data-skin="spine"] #main article.article-type-post { position: relative; }
+html[data-skin="spine"] #main .archive-article { position: relative; }
