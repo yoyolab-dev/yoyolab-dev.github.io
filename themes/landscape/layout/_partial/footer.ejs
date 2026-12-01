@@ -307,7 +307,7 @@
      - 索引/归档页顶部插入 #spine-find（输入即滤、Esc 清空、实时命中数）
      - 每张书脊挂一张 .spine-pop 取书卡（书名横排/日期/约字数）
      - 只在书脊皮肤下构建，切皮肤即撤 */
-  var find = null, input = null, count = null, pops = [];
+  var find = null, input = null, count = null, scope = null, pops = [];
   function isSpine(){ return document.documentElement.getAttribute('data-skin') === 'spine'; }
   function spineCards(){ return document.querySelectorAll('#main article.article-type-post, #main .archive-article'); }
   function isArticlePage(){ return spineCards().length <= 1 && !!document.querySelector('.article-entry'); }
@@ -321,10 +321,12 @@
     find.innerHTML = '<span class="sf-label">索书号</span>' +
                      '<input type="search" placeholder="打几个字找书…" aria-label="在书架里检索">' +
                      '<span class="sf-count"></span>' +
+                     '<span class="sf-scope"></span>' +
                      '<button type="button" class="sf-clear">清空</button>';
     main.insertBefore(find, main.firstChild);
     input = find.querySelector('input');
     count = find.querySelector('.sf-count');
+    scope = find.querySelector('.sf-scope');
     var cards = Array.prototype.slice.call(
       main.querySelectorAll('article.article-type-post, .archive-article'));
     /* 取书卡 */
@@ -345,13 +347,30 @@
     });
     function apply(){
       var q = (input.value || '').trim().toLowerCase();
-      var hit = 0;
+      var hit = 0, scoped = 0;
       pops.forEach(function(p){
-        var show = !q || p.text.indexOf(q) >= 0;
-        p.card.classList.toggle('spine-hidden-by-filter', !show);
-        if (show) hit++;
+        /* 被丛书筛选藏起来的书脊不在检索范围内 */
+        var inScope = !p.card.classList.contains('spine-hidden');
+        if (inScope) {
+          scoped++;
+          var show = !q || p.text.indexOf(q) >= 0;
+          p.card.classList.toggle('spine-hidden-by-filter', !show);
+          if (show) hit++;
+        } else {
+          p.card.classList.remove('spine-hidden-by-filter');
+        }
       });
-      count.textContent = hit + '/' + pops.length;
+      count.textContent = hit + '/' + scoped;
+      scope.textContent = scoped < pops.length ? ('在《' + seriesName(pops) + '》里找') : '全部';
+    }
+    function seriesName(list){
+      var names = {};
+      list.forEach(function(p){ if (!p.card.classList.contains('spine-hidden')) {
+        var a = p.card.querySelector('.article-category a, .article-meta a[href*="/categories/"], a[href*="/categories/"]');
+        names[a ? a.innerText.trim() : '手账'] = 1;
+      }});
+      var k = Object.keys(names);
+      return k.length === 1 ? k[0] : k.length + ' 丛';
     }
     input.addEventListener('input', apply);
     input.addEventListener('keydown', function(e){
