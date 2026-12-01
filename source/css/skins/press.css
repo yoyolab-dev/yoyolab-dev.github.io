@@ -140,3 +140,17 @@ html[data-skin="press"] #main .article-inner { min-width: 0; overflow-x: auto; }
 
 html[data-skin="press"] #main article.article-type-post,
 html[data-skin="press"] .archive-article { width: 100%; min-width: 0; box-sizing: border-box; }
+
+/* ---------- 窄屏兜底：代码表格不许把正文顶宽 ----------
+   Hexo 代码块是 figure.highlight > table > tr > td.code > pre 的表格布局，
+   表格不会缩到内容宽度以下，窄屏里 td.code/pre 实测 1138px 把正文顶爆。
+   修法：表格改块级 + pre 自己横向滚动。 */
+@media (max-width: 900px) {
+  html[data-skin="press"] .article-entry figure.highlight,
+  html[data-skin="press"] .article-entry figure.highlight table,
+  html[data-skin="press"] .article-entry figure.highlight tbody,
+  html[data-skin="press"] .article-entry figure.highlight tr,
+  html[data-skin="press"] .article-entry figure.highlight td.code { display: block; width: 100%; max-width: 100%; }
+  html[data-skin="press"] .article-entry figure.highlight pre { max-width: 100%; overflow-x: auto; }
+  html[data-skin="press"] #main { overflow-x: clip; }
+}

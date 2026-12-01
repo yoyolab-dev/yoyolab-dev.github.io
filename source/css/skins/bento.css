@@ -190,3 +190,15 @@ html[data-skin="bento"] #main .article-inner { min-width: 0; overflow-x: auto; }
 
 html[data-skin="bento"] #main article.article-type-post,
 html[data-skin="bento"] .archive-article { width: 100%; min-width: 0; box-sizing: border-box; }
+
+/* ---------- 窄屏兜底：代码表格不许把正文顶宽 ----------
+   同 press：td.code/pre 实测 1202px（窄屏正文横向溢出 408px）。 */
+@media (max-width: 900px) {
+  html[data-skin="bento"] .article-entry figure.highlight,
+  html[data-skin="bento"] .article-entry figure.highlight table,
+  html[data-skin="bento"] .article-entry figure.highlight tbody,
+  html[data-skin="bento"] .article-entry figure.highlight tr,
+  html[data-skin="bento"] .article-entry figure.highlight td.code { display: block; width: 100%; max-width: 100%; }
+  html[data-skin="bento"] .article-entry figure.highlight pre { max-width: 100%; overflow-x: auto; }
+  html[data-skin="bento"] #main { overflow-x: clip; }
+}
