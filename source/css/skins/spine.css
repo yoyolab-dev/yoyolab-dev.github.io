@@ -749,3 +749,17 @@ html[data-skin="spine"] .spine-resume:focus-visible {
   outline: 2px solid #a3231f; outline-offset: 3px;
 }
 html[data-skin="spine"] .spine-resume { cursor: pointer; }
+
+/* ---------- ⑪ 取书卡带阅读进度 ---------- */
+html[data-skin="spine"] .spine-pop .sp-p {
+  display: flex; align-items: center; gap: 6px; margin-top: 6px;
+}
+html[data-skin="spine"] .spine-pop .sp-p i {
+  display: block; height: 4px; flex: 1; border-radius: 3px;
+  background: linear-gradient(90deg, #a3231f, #d4574f);
+}
+html[data-skin="spine"] .spine-pop .sp-p em {
+  font-family: Georgia, serif; font-size: 10px; font-style: normal;
+  color: #8a6a3a; letter-spacing: 1px;
+}
+html[data-skin="spine"] .spine-pop .sp-p.sp-p-done em { color: #a3231f; font-weight: bold; }

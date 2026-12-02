@@ -340,10 +340,33 @@
       var pop = document.createElement('div');
       pop.className = 'spine-pop';
       pop.innerHTML = '<p class="sp-t"></p><p class="sp-m"></p>';
+      /* 读过的书，卡上带一根进度条 + 「读到 N%」 */
+      var prog = null;
+      try {
+        var rec = JSON.parse(localStorage.getItem('miya-readpos') || '{}');
+        var link = card.querySelector('.article-title a, .archive-article-title a, h1 a, h2 a');
+        var href = link ? link.getAttribute('href') : '';
+        var key = (href || '').replace(/^\//, '').replace(/\/$/, '');
+        var hit = null;
+        Object.keys(rec).forEach(function(k){
+          if (k.replace(/^\//, '').replace(/\/$/, '') === key) hit = rec[k];
+        });
+        if (hit) {
+          var pct = Math.round(((hit && typeof hit === 'object' ? hit.p : hit) || 0) * 100);
+          if (pct >= 1) {
+            prog = document.createElement('span');
+            prog.className = 'sp-p';
+            prog.innerHTML = '<i></i><em>' + pct + '%</em>';
+            prog.querySelector('i').style.width = Math.max(2, pct) + '%';
+            if (pct >= 97) prog.classList.add('sp-p-done');
+            pop.appendChild(prog);
+          }
+        }
+      } catch(e) {}
       pop.querySelector('.sp-t').textContent = title;
       pop.querySelector('.sp-m').textContent = (date ? date + ' · ' : '') + (words ? '约 ' + words + ' 字' : '');
       card.appendChild(pop);
-      return {card: card, text: (title + ' ' + date).toLowerCase(), pop: pop};
+      return {card: card, text: (title + ' ' + date).toLowerCase(), pop: pop, prog: prog};
     });
     function apply(){
       var q = (input.value || '').trim().toLowerCase();
