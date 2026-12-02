@@ -594,6 +594,12 @@
     Array.prototype.slice.call(document.querySelectorAll('.spine-recent'))
       .forEach(function(e){ e.remove(); });
   }
+  /* Esc：书架回到全部（取消丛书筛选） */
+  document.addEventListener('keydown', function(e){
+    if (e.key !== 'Escape' || !isSpine()) return;
+    var m = document.querySelector('#main');
+    if (m && m.querySelector('.spine-series .ss-tag[aria-pressed="true"]')) filter(null);
+  });
   window.addEventListener('miya-skin-flip', function(e){
     if (e.detail === 'spine') {
       if (isIndexPage()) { teardownSeries(); series(); recent(); }

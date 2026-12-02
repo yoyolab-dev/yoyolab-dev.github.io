@@ -740,3 +740,12 @@ html[data-skin="spine"] #main .archive-article.spine-done::before {
   font-family: Georgia, serif; font-size: 9px; letter-spacing: 1px;
   border-radius: 2px; z-index: 3; pointer-events: none;
 }
+
+/* ---------- ⑩ 键盘可达：铜牌/小签有清晰焦点环，Esc 取消筛选 ---------- */
+html[data-skin="spine"] .spine-series .ss-tag:focus-visible,
+html[data-skin="spine"] .sr-chip:focus-visible,
+html[data-skin="spine"] .spine-filterbar .sf-showall:focus-visible,
+html[data-skin="spine"] .spine-resume:focus-visible {
+  outline: 2px solid #a3231f; outline-offset: 3px;
+}
+html[data-skin="spine"] .spine-resume { cursor: pointer; }
