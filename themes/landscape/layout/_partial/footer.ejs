@@ -558,8 +558,15 @@
       var hit = null, key = r.path.replace(/\/$/, '');
       Object.keys(byPath).forEach(function(h){ if (h.replace(/\/$/, '') === key) hit = byPath[h]; });
       if (!hit) return;
-      /* 读完了（≥97%）就给它盖个已读章 */
+      /* 读完了（≥97%）就给它盖个已读章，并写上读完那天 */
       hit.card.classList.toggle('spine-done', r.p >= 0.97);
+      if (r.p >= 0.97 && r.t) {
+        var d = new Date(r.t);
+        hit.card.setAttribute('data-done-date',
+          d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2));
+      } else {
+        hit.card.removeAttribute('data-done-date');
+      }
       var chip = document.createElement('button');
       chip.type = 'button';
       chip.className = 'sr-chip';

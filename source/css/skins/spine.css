@@ -729,3 +729,14 @@ html[data-skin="spine"] #main .archive-article.spine-done .archive-article-inner
 }
 html[data-skin="spine"] #main article.article-type-post { position: relative; }
 html[data-skin="spine"] #main .archive-article { position: relative; }
+
+/* ---------- ⑨ 已读章带日期：读完不是收走一本书，是给它记下那天 ---------- */
+html[data-skin="spine"] #main article.article-type-post.spine-done::before,
+html[data-skin="spine"] #main .archive-article.spine-done::before {
+  content: attr(data-done-date);
+  position: absolute; right: 10px; bottom: 14px;
+  padding: 1px 6px;
+  background: rgba(64,51,31,.72); color: #f2dfae;
+  font-family: Georgia, serif; font-size: 9px; letter-spacing: 1px;
+  border-radius: 2px; z-index: 3; pointer-events: none;
+}
