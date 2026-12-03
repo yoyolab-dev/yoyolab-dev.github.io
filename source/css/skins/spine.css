@@ -699,6 +699,17 @@ html[data-skin="spine"] .sr-chip {
   font-family: Georgia, "Songti SC", serif; color: #4a3722;
 }
 html[data-skin="spine"] .sr-chip:hover { background: linear-gradient(180deg, #fff8e8, #f3e7cd); border-color: #a3231f; }
+/* ---------- ⑫ 最近读过可折叠：折叠状态写进 localStorage ---------- */
+html[data-skin="spine"] .spine-recent .sr-fold {
+  appearance: none; margin-left: auto; padding: 2px 8px; cursor: pointer;
+  background: none; border: 1px solid rgba(124,90,46,.4); border-radius: 2px;
+  font-family: Georgia, "Songti SC", serif; font-size: 11px; letter-spacing: 2px; color: #7c5a2e;
+}
+html[data-skin="spine"] .spine-recent .sr-fold:hover { border-color: #a3231f; color: #a3231f; }
+html[data-skin="spine"] .spine-recent .sr-chips { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+html[data-skin="spine"] .spine-recent.sr-closed .sr-chips { display: none; }
+html[data-skin="spine"] .spine-recent.sr-closed { padding-bottom: 6px; }
+html[data-skin="spine"] .sr-fold:focus-visible { outline: 2px solid #a3231f; outline-offset: 3px; }
 html[data-skin="spine"] .sr-chip .sr-title {
   max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px;
 }
