@@ -774,3 +774,31 @@ html[data-skin="spine"] .spine-pop .sp-p em {
   color: #8a6a3a; letter-spacing: 1px;
 }
 html[data-skin="spine"] .spine-pop .sp-p.sp-p-done em { color: #a3231f; font-weight: bold; }
+
+/* ---------- ⑬ 书脊读迹：这本被读进去多少，从书口一路爬上来 ---------- */
+html[data-skin="spine"] #main .article-inner .spine-readbar,
+html[data-skin="spine"] .archive-article-inner .spine-readbar {
+  position: absolute; right: 5px; top: 12px; bottom: 14px; width: 5px;
+  writing-mode: horizontal-tb; direction: ltr;
+  display: flex; align-items: flex-end;
+  background: rgba(64,51,31,.3); border-radius: 3px;
+  z-index: 3;
+}
+html[data-skin="spine"] .spine-readbar i {
+  display: block; width: 100%; height: 0;
+  background: linear-gradient(180deg, #d4574f, #a3231f);
+  border-radius: 3px;
+}
+html[data-skin="spine"] .spine-readbar b {
+  position: absolute; right: 9px; bottom: -3px;
+  writing-mode: horizontal-tb; direction: ltr;
+  font-family: Georgia, serif; font-size: 9px; font-weight: normal;
+  color: #f2dfae; letter-spacing: 1px; text-shadow: 0 1px 0 rgba(64,51,31,.65);
+}
+/* 读完整本：读迹满格并换成亮一档的红 */
+html[data-skin="spine"] .spine-done .spine-readbar i { background: linear-gradient(180deg, #e8837b, #b8261f); }
+html[data-skin="spine"] .spine-done .spine-readbar { background: rgba(64,51,31,.45); }
+/* 读迹不参与打印（纸上看不见进度） */
+@media print {
+  html[data-skin="spine"] .spine-readbar { display: none !important; }
+}
