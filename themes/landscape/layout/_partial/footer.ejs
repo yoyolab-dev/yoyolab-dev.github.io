@@ -554,6 +554,121 @@
       else { teardownSeries(); teardownRead(); resume(); window.addEventListener('scroll', onScroll, {passive:true}); }
     } else { teardownSeries(); teardownRead(); }
   });
+  /* ---- ⑬/⑭ 书脊读迹：把「读到多少」画在书脊自己身上（读迹带+已读章+读完日期）
+        applyRead 同时服务：最近读过小签（recent）与归档页全量同步（syncArchiveRead） */
+  function applyRead(card, p, t){
+    if (!card) return;
+    card.classList.toggle('spine-done', p >= 0.97);
+    if (p >= 0.97 && t) {
+      var d = new Date(t);
+      card.setAttribute('data-done-date',
+        d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2));
+    } else {
+      card.removeAttribute('data-done-date');
+    }
+    var inner = card.querySelector('.article-inner, .archive-article-inner');
+    if (!inner) return;
+    var old = inner.querySelector('.spine-readbar');
+    if (old) old.remove();
+    var rp = Math.round(p * 100);
+    if (rp < 1) return;
+    var rb = document.createElement('span');
+    rb.className = 'spine-readbar';
+    rb.title = '读到 ' + rp + '%';
+    var fill = document.createElement('i');
+    fill.style.height = Math.max(2, rp) + '%';
+    var lab = document.createElement('b');
+    lab.textContent = rp + '%';
+    rb.appendChild(fill); rb.appendChild(lab);
+    inner.appendChild(rb);
+  }
+  /* 读某本书的进度（按 href 在 miya-readpos 里查） */
+  function readposOf(card){
+    try {
+      var m = load();
+      var a = card.querySelector('.article-title a, .archive-article-title a, h1 a, h2 a');
+      var href = a ? a.getAttribute('href') : '';
+      var key = (href || '').replace(/^\//, '').replace(/\/$/, '');
+      if (!key) return null;
+      var hit = null;
+      Object.keys(m).forEach(function(k){
+        if (k.replace(/^\//, '').replace(/\/$/, '') === key) hit = m[k];
+      });
+      if (!hit) return null;
+      return { p: (hit && typeof hit === 'object' ? hit.p : (typeof hit === 'number' ? hit : 0)) || 0,
+               t: (hit && typeof hit === 'object' && hit.t) ? hit.t : 0 };
+    } catch(e) { return null; }
+  }
+  /* ⑭ 归档页/标签页全量同步读迹：不受 recent() 的 5 本上限约束 */
+  function syncArchiveRead(){
+    var main = document.querySelector('#main');
+    if (!main) return;
+    Array.prototype.slice.call(
+      main.querySelectorAll(':scope > article.article-type-post, :scope > .archive-article'))
+      .forEach(function(card){
+        var rec = readposOf(card);
+        if (rec && rec.p >= 0.02) applyRead(card, rec.p, rec.t);
+      });
+  }
+  /* ⑭ 本周在读：七天内在读的书，排成一行小签（不抢丛书铜牌的戏） */
+  function nowReading(){
+    var main = document.querySelector('#main');
+    if (!main) return;
+    var m = load();
+    var week = 7 * 24 * 3600 * 1000;
+    var now = Date.now();
+    var list = Object.keys(m).map(function(k){
+      var rec = m[k];
+      return {path: k, p: (rec && typeof rec === 'object') ? rec.p : (typeof rec === 'number' ? rec : 0),
+                     t: (rec && typeof rec === 'object' && rec.t) ? rec.t : 0};
+    }).filter(function(r){ return r.p >= 0.02 && r.t && (now - r.t) < week; });
+    if (!list.length) return;
+    list.sort(function(a,b){ return b.t - a.t; });
+    list = list.slice(0, 6);
+    var byPath = {};
+    Array.prototype.slice.call(main.querySelectorAll(':scope > article.article-type-post, :scope > .archive-article'))
+      .forEach(function(c){
+        var a = c.querySelector('.article-title a, .archive-article-title a, h1 a, h2 a');
+        if (a) byPath[a.getAttribute('href')] = {card: c, a: a};
+      });
+    var strip = document.createElement('div');
+    strip.className = 'spine-now';
+    var lab = document.createElement('span');
+    lab.className = 'sn-label';
+    lab.textContent = '本周在读';
+    strip.appendChild(lab);
+    var shown = 0;
+    list.forEach(function(r){
+      var hit = null, key = r.path.replace(/\/$/, '');
+      Object.keys(byPath).forEach(function(h){ if (h.replace(/\/$/, '') === key) hit = byPath[h]; });
+      if (!hit) return;
+      var title = (hit.a.innerText || '').trim() || r.path;
+      var pct = Math.round(r.p * 100);
+      var chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'sn-chip';
+      if (pct >= 97) chip.className = 'sn-chip sn-done';
+      chip.title = title + ' · 读到 ' + pct + '%';
+      var t = document.createElement('span');
+      t.className = 'sn-title'; t.textContent = title;
+      var bar = document.createElement('span');
+      bar.className = 'sn-bar';
+      var fill = document.createElement('i');
+      fill.style.width = Math.max(3, pct) + '%';
+      bar.appendChild(fill);
+      var p = document.createElement('span');
+      p.className = 'sn-pct'; p.textContent = pct + '%';
+      chip.appendChild(t); chip.appendChild(bar); chip.appendChild(p);
+      chip.addEventListener('click', function(){ location.href = hit.a.getAttribute('href'); });
+      strip.appendChild(chip);
+      shown++;
+    });
+    if (shown) main.insertBefore(strip, main.firstChild);
+  }
+  function teardownNow(){
+    Array.prototype.slice.call(document.querySelectorAll('.spine-now'))
+      .forEach(function(e){ e.remove(); });
+  }
   function recent(){
     var main = document.querySelector('#main');
     if (!main) return;
@@ -588,29 +703,8 @@
       if (!hit) return;
       /* 读完了（≥97%）就给它盖个已读章，并写上读完那天 */
       hit.card.classList.toggle('spine-done', r.p >= 0.97);
-      /* ⑬ 书脊读迹：这本被读进去多少，从书口一路爬上来（不再只藏在悬浮卡里） */
-      var rInner = hit.card.querySelector('.article-inner, .archive-article-inner');
-      if (rInner) {
-        var rOld = rInner.querySelector('.spine-readbar');
-        if (rOld) rOld.remove();
-        var rp = Math.round(r.p * 100);
-        var rb = document.createElement('span');
-        rb.className = 'spine-readbar';
-        rb.title = '读到 ' + rp + '%';
-        var rFill = document.createElement('i');
-        rFill.style.height = Math.max(2, rp) + '%';
-        var rLab = document.createElement('b');
-        rLab.textContent = rp + '%';
-        rb.appendChild(rFill); rb.appendChild(rLab);
-        rInner.appendChild(rb);
-      }
-      if (r.p >= 0.97 && r.t) {
-        var d = new Date(r.t);
-        hit.card.setAttribute('data-done-date',
-          d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2));
-      } else {
-        hit.card.removeAttribute('data-done-date');
-      }
+      /* ⑬/⑭ 书脊读迹 + 已读章 + 读完日期：统一走 applyRead */
+      applyRead(hit.card, r.p, r.t);
       var chip = document.createElement('button');
       chip.type = 'button';
       chip.className = 'sr-chip';
@@ -657,6 +751,7 @@
   function teardownRecent(){
     Array.prototype.slice.call(document.querySelectorAll('.spine-recent'))
       .forEach(function(e){ e.remove(); });
+    teardownNow();
     teardownReadbar();
   }
   function teardownReadbar(){
@@ -671,12 +766,12 @@
   });
   window.addEventListener('miya-skin-flip', function(e){
     if (e.detail === 'spine') {
-      if (isIndexPage()) { teardownSeries(); teardownReadbar(); series(); recent(); }
-      else { teardownSeries(); teardownRecent(); teardownReadbar(); teardownRead(); resume(); window.addEventListener('scroll', onScroll, {passive:true}); }
-    } else { teardownSeries(); teardownRecent(); teardownReadbar(); teardownRead(); }
+      if (isIndexPage()) { teardownSeries(); teardownRecent(); series(); recent(); nowReading(); syncArchiveRead(); }
+      else { teardownSeries(); teardownRecent(); teardownRead(); resume(); window.addEventListener('scroll', onScroll, {passive:true}); }
+    } else { teardownSeries(); teardownRecent(); teardownRead(); }
   });
   if (isSpine()) {
-    if (isIndexPage()) { series(); recent(); }
+    if (isIndexPage()) { series(); recent(); nowReading(); syncArchiveRead(); }
     else { resume(); window.addEventListener('scroll', onScroll, {passive:true}); }
   }
 })();</script>
