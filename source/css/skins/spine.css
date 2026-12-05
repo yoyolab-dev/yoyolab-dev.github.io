@@ -849,3 +849,25 @@ html[data-skin="spine"] .archive-article-inner .spine-readbar {
 @media print {
   html[data-skin="spine"] .spine-now { display: none !important; }
 }
+
+/* ---------- ⑮ 本周在读：可折叠（与「最近读过」平行，折叠状态存 miya-now-open） ---------- */
+html[data-skin="spine"] .spine-now.sn-closed .sn-chip,
+html[data-skin="spine"] .spine-now.sn-closed .sn-bar { display: none !important; }
+html[data-skin="spine"] .spine-now .sn-fold {
+  appearance: none; margin-left: auto; padding: 2px 8px; cursor: pointer;
+  background: linear-gradient(180deg, #efe3c9, #e3d3ae);
+  border: 1px solid #c3a874; border-radius: 2px;
+  font-family: Georgia, "Songti SC", serif; font-size: 10px; letter-spacing: 1px; color: #4a3722;
+}
+html[data-skin="spine"] .spine-now .sn-fold:hover { border-color: #a3231f; }
+/* 分类页的书脊也是书脊：读迹带同规格 */
+html[data-skin="spine"] .category-article-inner .spine-readbar {
+  position: absolute; right: 3px; top: 8px; bottom: 10px; width: 4px;
+  writing-mode: horizontal-tb; direction: ltr;
+  display: flex; align-items: flex-end;
+  background: rgba(64,51,31,.3); border-radius: 3px; z-index: 3;
+}
+@media print {
+  html[data-skin="spine"] .spine-now,
+  html[data-skin="spine"] .spine-now .sn-fold { display: none !important; }
+}

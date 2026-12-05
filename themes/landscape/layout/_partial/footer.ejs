@@ -419,6 +419,8 @@
   /* 书脊 Spine 专注打磨④：丛书分卷（索引按分类重新排架）+ 阅读位置记忆 */
   var READ_KEY = 'miya-readpos';
   var mark = null, saveTimer = null, filterBar = null, active = null;
+  /* ⑮ 页面所有书脊的选择器（索引/归档/标签/分类页都覆盖；分类页的卡片是 .category-article） */
+  function spineCardSel(){ return 'article.article-type-post, .archive-article, .category-article'; }
   function isSpine(){ return document.documentElement.getAttribute('data-skin') === 'spine'; }
   function spineCards(){ return document.querySelectorAll('#main article.article-type-post, #main .archive-article'); }
   function isArticlePage(){ return spineCards().length <= 1 && !!document.querySelector('.article-entry'); }
@@ -599,20 +601,20 @@
                t: (hit && typeof hit === 'object' && hit.t) ? hit.t : 0 };
     } catch(e) { return null; }
   }
-  /* ⑭ 归档页/标签页全量同步读迹：不受 recent() 的 5 本上限约束
+  /* ⑭/⑮ 索引/归档/标签/分类页全量同步读迹：不受 recent() 的 5 本上限约束
      注意：归档页的书脊嵌在 .archives > .archive-article 里（不是 #main 的直接子节点），
      所以这里必须用后代选择器，不能像 series() 那样用 :scope > */
   function syncArchiveRead(){
     var main = document.querySelector('#main');
     if (!main) return;
-    Array.prototype.slice.call(
-      main.querySelectorAll('article.article-type-post, .archive-article'))
+    Array.prototype.slice.call(main.querySelectorAll(spineCardSel()))
       .forEach(function(card){
         var rec = readposOf(card);
         if (rec && rec.p >= 0.02) applyRead(card, rec.p, rec.t);
       });
   }
-  /* ⑭ 本周在读：七天内在读的书，排成一行小签（不抢丛书铜牌的戏） */
+  /* ⑭/⑮ 本周在读：七天内在读的书，排成一行小签（不抢丛书铜牌的戏）
+     ⑮ 起：自带折叠按钮 + 折叠状态存 miya-now-open（与最近读过平行） */
   function nowReading(){
     var main = document.querySelector('#main');
     if (!main) return;
@@ -628,7 +630,7 @@
     list.sort(function(a,b){ return b.t - a.t; });
     list = list.slice(0, 6);
     var byPath = {};
-    Array.prototype.slice.call(main.querySelectorAll('article.article-type-post, .archive-article'))
+    Array.prototype.slice.call(main.querySelectorAll(spineCardSel()))
       .forEach(function(c){
         var a = c.querySelector('.article-title a, .archive-article-title a, h1 a, h2 a');
         if (a) byPath[a.getAttribute('href')] = {card: c, a: a};
@@ -639,6 +641,9 @@
     lab.className = 'sn-label';
     lab.textContent = '本周在读';
     strip.appendChild(lab);
+    var fold = document.createElement('button');
+    fold.type = 'button';
+    fold.className = 'sn-fold';
     var shown = 0;
     list.forEach(function(r){
       var hit = null, key = r.path.replace(/\/$/, '');
@@ -665,7 +670,26 @@
       strip.appendChild(chip);
       shown++;
     });
-    if (shown) main.insertBefore(strip, main.firstChild);
+    if (shown) {
+      fold.textContent = '收起';
+      fold.setAttribute('aria-expanded', 'true');
+      fold.title = '折叠「本周在读」（折叠状态会记住）';
+      fold.addEventListener('click', function(){
+        var closed = strip.classList.toggle('sn-closed');
+        fold.textContent = closed ? '展开' : '收起';
+        fold.setAttribute('aria-expanded', closed ? 'false' : 'true');
+        try { localStorage.setItem('miya-now-open', closed ? '0' : '1'); } catch(e) {}
+      });
+      try {
+        if (localStorage.getItem('miya-now-open') === '0') {
+          strip.classList.add('sn-closed');
+          fold.textContent = '展开';
+          fold.setAttribute('aria-expanded', 'false');
+        }
+      } catch(e) {}
+      strip.appendChild(fold);
+      main.insertBefore(strip, main.firstChild);
+    }
   }
   function teardownNow(){
     Array.prototype.slice.call(document.querySelectorAll('.spine-now'))
@@ -760,6 +784,17 @@
     Array.prototype.slice.call(document.querySelectorAll('.spine-readbar'))
       .forEach(function(e){ e.remove(); });
   }
+  /* ⑮ 一份刷新入口：切皮肤、别的标签页改 localStorage，都走它（两处不再各写一遍） */
+  function refreshSpine(){
+    if (!isSpine()) return;
+    if (isIndexPage()) {
+      teardownSeries(); teardownRecent();
+      series(); recent(); nowReading(); syncArchiveRead();
+    } else {
+      teardownSeries(); teardownRead();
+      resume(); window.addEventListener('scroll', onScroll, {passive:true});
+    }
+  }
   /* Esc：书架回到全部（取消丛书筛选） */
   document.addEventListener('keydown', function(e){
     if (e.key !== 'Escape' || !isSpine()) return;
@@ -767,13 +802,14 @@
     if (m && m.querySelector('.spine-series .ss-tag[aria-pressed="true"]')) filter(null);
   });
   window.addEventListener('miya-skin-flip', function(e){
-    if (e.detail === 'spine') {
-      if (isIndexPage()) { teardownSeries(); teardownRecent(); series(); recent(); nowReading(); syncArchiveRead(); }
-      else { teardownSeries(); teardownRecent(); teardownRead(); resume(); window.addEventListener('scroll', onScroll, {passive:true}); }
-    } else { teardownSeries(); teardownRecent(); teardownRead(); }
+    if (e.detail === 'spine') refreshSpine();
+    else { teardownSeries(); teardownRecent(); teardownRead(); }
   });
-  if (isSpine()) {
-    if (isIndexPage()) { series(); recent(); nowReading(); syncArchiveRead(); }
-    else { resume(); window.addEventListener('scroll', onScroll, {passive:true}); }
-  }
+  /* ⑮ 别的标签页改了皮肤/进度 → 书架也要跟着长（退到后台也能长） */
+  window.addEventListener('storage', function(e){
+    if (e.key !== 'miya-skin' && e.key !== 'miya-readpos') return;
+    if (!isSpine()) return;
+    refreshSpine();
+  });
+  if (isSpine()) refreshSpine();
 })();</script>
