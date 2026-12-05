@@ -599,12 +599,14 @@
                t: (hit && typeof hit === 'object' && hit.t) ? hit.t : 0 };
     } catch(e) { return null; }
   }
-  /* ⑭ 归档页/标签页全量同步读迹：不受 recent() 的 5 本上限约束 */
+  /* ⑭ 归档页/标签页全量同步读迹：不受 recent() 的 5 本上限约束
+     注意：归档页的书脊嵌在 .archives > .archive-article 里（不是 #main 的直接子节点），
+     所以这里必须用后代选择器，不能像 series() 那样用 :scope > */
   function syncArchiveRead(){
     var main = document.querySelector('#main');
     if (!main) return;
     Array.prototype.slice.call(
-      main.querySelectorAll(':scope > article.article-type-post, :scope > .archive-article'))
+      main.querySelectorAll('article.article-type-post, .archive-article'))
       .forEach(function(card){
         var rec = readposOf(card);
         if (rec && rec.p >= 0.02) applyRead(card, rec.p, rec.t);
@@ -626,7 +628,7 @@
     list.sort(function(a,b){ return b.t - a.t; });
     list = list.slice(0, 6);
     var byPath = {};
-    Array.prototype.slice.call(main.querySelectorAll(':scope > article.article-type-post, :scope > .archive-article'))
+    Array.prototype.slice.call(main.querySelectorAll('article.article-type-post, .archive-article'))
       .forEach(function(c){
         var a = c.querySelector('.article-title a, .archive-article-title a, h1 a, h2 a');
         if (a) byPath[a.getAttribute('href')] = {card: c, a: a};
