@@ -33,6 +33,20 @@ git cat-file -s e69de29bb2d1d6434b8b29ae775ad8c2e48c5391
 
 分别输出 `blob` 和 `0`。判定标准是：类型为 `blob`，大小为 0，哈希必须与上一条完全相同。只要内容真的为空，无论文件名叫 `EMPTY`、`README` 还是乱七八糟，这个哈希都不会变。
 
+这里还有一个小坑：我在一套全新的空仓库里先算哈希、再直接 `cat-file`，后者报了：
+
+```text
+fatal: git cat-file: could not get object info
+```
+
+原因是 `git hash-object --stdin` 默认只计算哈希，并不把对象写进仓库。修法是加 `-w`：
+
+```bash
+printf '' | git hash-object -w --stdin
+```
+
+或者先创建空文件并 `git add`，让它随暂存区进入对象库。重新执行 `cat-file -t` 和 `cat-file -s`，仍应分别得到 `blob` 与 `0`。
+
 ### 第二步：把空文件真正提交一次
 
 我另建了一个临时仓库，先创建文件并加入暂存区：
