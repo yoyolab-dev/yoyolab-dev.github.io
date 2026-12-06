@@ -813,3 +813,135 @@
   });
   if (isSpine()) refreshSpine();
 })();</script>
+<script>(function(){
+  /* 书脊 Spine 专注打磨⑯：键盘翻书（书架模式的 j/k/Enter + ? 快捷键条）
+     - 只在 data-skin=spine 时活动，切皮肤整块撤掉（不污染别的皮肤）
+     - 打字中（input/textarea/select/contenteditable）与带 ctrl/meta/alt 的组合键一律不接
+     - Enter 只在焦点没落在原生可交互元素上时生效（a/button 的原生回车不受影响）
+     - 提示条记住「不再提示」：localStorage miya-kb-hint=0 */
+  var bound = false, hint = null;
+  function isSpine(){ return document.documentElement.getAttribute('data-skin') === 'spine'; }
+  function visibleCards(){
+    return Array.prototype.slice.call(
+      document.querySelectorAll('#main article.article-type-post, #main .archive-article, #main .category-article')
+    ).filter(function(c){ return !c.classList.contains('spine-hidden'); });
+  }
+  function typing(e){
+    var t = e.target;
+    if (!t) return false;
+    if (t.isContentEditable) return true;
+    var tag = (t.tagName || '').toLowerCase();
+    return tag === 'input' || tag === 'textarea' || tag === 'select';
+  }
+  function onControl(e){
+    var t = e.target;
+    return !!(t && t.closest && t.closest('a, button, input, textarea, select, [contenteditable], [role="button"]'));
+  }
+  function titleLink(card){
+    return card.querySelector('.article-title a, .archive-article-title a, .category-article-title a, .article-header a, h1 a, h2 a');
+  }
+  function focusCard(card){
+    if (!card) return null;
+    Array.prototype.forEach.call(document.querySelectorAll('.spine-kb-focus'), function(e){ e.classList.remove('spine-kb-focus'); });
+    card.classList.add('spine-kb-focus');
+    card.setAttribute('tabindex', '-1');
+    card.scrollIntoView({block: 'center', behavior: 'smooth'});
+    return card;
+  }
+  function move(delta){
+    var list = visibleCards();
+    if (!list.length) return null;
+    var cur = document.querySelector('.spine-kb-focus');
+    var i = cur ? list.indexOf(cur) : -1;
+    var n;
+    if (i < 0) n = (delta > 0) ? 0 : list.length - 1;
+    else n = i + delta;
+    n = Math.max(0, Math.min(list.length - 1, n));
+    return focusCard(list[n]);
+  }
+  /* g 回第一本、G 去最后一本（书架两端的确定动作，不靠 move 的边界夹取） */
+  function firstCard(){
+    var list = visibleCards();
+    return list.length ? focusCard(list[0]) : null;
+  }
+  function lastCard(){
+    var list = visibleCards();
+    return list.length ? focusCard(list[list.length - 1]) : null;
+  }
+  function ensureHint(){
+    if (hint) return hint;
+    hint = document.createElement('div');
+    hint.id = 'spine-kb-hint';
+    var txt = document.createElement('span');
+    txt.className = 'sk-txt';
+    txt.innerHTML = '<b>j</b>/<b>k</b> 翻书 · <b>Enter</b> 打开 · <b>g</b>/<b>G</b> 首末本 · <b>/</b> 检索';
+    var close = document.createElement('button');
+    close.type = 'button';
+    close.className = 'sk-close';
+    close.textContent = '×';
+    close.title = '不再提示';
+    close.addEventListener('click', function(){ hideHint(true); });
+    hint.appendChild(txt); hint.appendChild(close);
+    document.body.appendChild(hint);
+    return hint;
+  }
+  function hideHint(remember){
+    if (!hint) return;
+    hint.remove(); hint = null;
+    if (remember) { try { localStorage.setItem('miya-kb-hint', '0'); } catch(e) {} }
+  }
+  function onKey(e){
+    if (!isSpine()) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (typing(e)) return;
+    var k = e.key;
+    /* 文章页（单篇长文页）不翻书：只留快捷键条的显隐
+       判据与本文件其他块同款：卡片 ≤1 且页面里有 .article-entry
+       （索引页每张卡内部也各有一个 .article-entry，不能只凭它判断） */
+    if (document.querySelectorAll('#main article.article-type-post, #main .archive-article').length <= 1
+        && document.querySelector('.article-entry')) {
+      if (k === '?' || (k === '/' && e.shiftKey)) {
+        if (!hint) ensureHint(); else hideHint(false);
+      }
+      return;
+    }
+    if (k === '?' || (k === '/' && e.shiftKey)) {
+      if (!hint) ensureHint(); else hideHint(false);
+      e.preventDefault();
+      return;
+    }
+    if (k === '/' && !e.shiftKey) {
+      var input = document.querySelector('#spine-find input');
+      if (input) { input.focus(); try { input.select(); } catch(err) {} e.preventDefault(); }
+      return;
+    }
+    if (k === 'Escape') { hideHint(false); return; }
+    if (k === 'j') { if (move(1)) e.preventDefault(); return; }
+    if (k === 'k') { if (move(-1)) e.preventDefault(); return; }
+    if (k === 'g') { if (firstCard()) e.preventDefault(); return; }
+    if (k === 'G') { if (lastCard()) e.preventDefault(); return; }
+    if (k === 'Enter' && !onControl(e)) {
+      var card = document.querySelector('.spine-kb-focus');
+      var link = card && titleLink(card);
+      if (link) { e.preventDefault(); location.href = link.getAttribute('href'); }
+    }
+  }
+  function teardown(){
+    document.removeEventListener('keydown', onKey);
+    bound = false;
+    Array.prototype.forEach.call(document.querySelectorAll('.spine-kb-focus'), function(e){ e.classList.remove('spine-kb-focus'); });
+    hideHint(false);
+  }
+  function boot(){
+    if (bound) return;
+    bound = true;
+    document.addEventListener('keydown', onKey);
+    var remembered = false;
+    try { remembered = localStorage.getItem('miya-kb-hint') === '0'; } catch(e) {}
+    if (!remembered) ensureHint();
+  }
+  window.addEventListener('miya-skin-flip', function(e){
+    if (e.detail === 'spine') boot(); else teardown();
+  });
+  if (isSpine()) boot();
+})();</script>

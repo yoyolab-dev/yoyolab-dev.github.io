@@ -871,3 +871,43 @@ html[data-skin="spine"] .category-article-inner .spine-readbar {
   html[data-skin="spine"] .spine-now,
   html[data-skin="spine"] .spine-now .sn-fold { display: none !important; }
 }
+
+/* ---------- ⑯ 键盘翻书：被 j/k 选中的书脊 + 右下角快捷键小签 ---------- */
+/* 与 hover 的「被抽出」同族但不同色：hover 是烫金，键盘选中换朱红书签带 */
+html[data-skin="spine"] .spine-kb-focus {
+  outline: none;
+  box-shadow: 0 0 0 2px #a3231f, 0 10px 22px rgba(64,51,31,.28) !important;
+  transform: translateY(-6px) !important;
+}
+html[data-skin="spine"] .spine-kb-focus::before {
+  content: "";
+  position: absolute; left: -6px; top: 6px; bottom: 6px; width: 5px;
+  background: linear-gradient(180deg, #a3231f, #d4574f);
+  border-radius: 3px; z-index: 4;
+  box-shadow: 0 0 0 1px rgba(64,51,31,.25);
+}
+/* 快捷键小签：纸张 + 铜边，右下角，不挡翻页 Folio */
+html[data-skin="spine"] #spine-kb-hint {
+  position: fixed; right: 14px; bottom: 14px; z-index: 60;
+  display: flex; align-items: center; gap: 8px;
+  padding: 5px 8px 5px 10px;
+  background: linear-gradient(180deg, #fbf6ea, #efe3c9);
+  border: 1px solid #c3a874; border-radius: 3px;
+  box-shadow: 0 6px 16px rgba(64,51,31,.22);
+  font-family: Georgia, "Songti SC", serif; font-size: 11px; letter-spacing: 1px;
+  color: #4a3722;
+}
+html[data-skin="spine"] #spine-kb-hint .sk-txt b {
+  display: inline-block; min-width: 12px; padding: 0 3px; text-align: center;
+  background: #fffaf0; border: 1px solid #c3a874; border-radius: 2px;
+  font-size: 10px; color: #a3231f;
+}
+html[data-skin="spine"] #spine-kb-hint .sk-close {
+  appearance: none; cursor: pointer; padding: 0 5px;
+  background: transparent; border: 1px solid transparent; border-radius: 2px;
+  font-size: 12px; line-height: 16px; color: #8a6a3a;
+}
+html[data-skin="spine"] #spine-kb-hint .sk-close:hover { border-color: #a3231f; color: #a3231f; }
+@media print {
+  html[data-skin="spine"] #spine-kb-hint { display: none !important; }
+}
