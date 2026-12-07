@@ -967,3 +967,62 @@ html[data-skin="spine"] #spine-kb-hint .sk-close:hover { border-color: #a3231f; 
 @media (hover: none) {
   html[data-skin="spine"] #spine-kb-hint { display: none !important; }
 }
+
+/* ============================================================
+   ⑱ 长文章的目录页：书就该有目录
+   一张「目录卡」插在正文最前面：编号 + 两级缩进 + 点击平滑跳节 +
+   滚动时当前节高亮（朱红 + 左侧书签 tick）。折叠状态存 miya-toc-open。
+   ============================================================ */
+html[data-skin="spine"] #spine-toc {
+  margin: 0 0 26px; padding: 12px 16px 14px;
+  background: linear-gradient(180deg, #fbf6ea, #f3e9d2);
+  border: 1px solid #c3a874; border-radius: 3px;
+  box-shadow: 0 3px 10px rgba(64,51,31,.12), inset 0 1px 0 rgba(255,250,235,.7);
+}
+html[data-skin="spine"] #spine-toc .st-head {
+  display: flex; align-items: center; gap: 8px;
+  padding-bottom: 8px; margin-bottom: 6px;
+  border-bottom: 1px solid rgba(124,90,46,.28);
+}
+html[data-skin="spine"] #spine-toc .st-label {
+  font-family: "Songti SC", "Noto Serif CJK SC", Georgia, serif;
+  font-size: 13px; letter-spacing: 3px; color: #7c5a2e;
+}
+html[data-skin="spine"] #spine-toc .st-n {
+  font-family: Georgia, serif; font-size: 10px; letter-spacing: 1px; color: #9c8253;
+}
+html[data-skin="spine"] #spine-toc .st-fold {
+  appearance: none; margin-left: auto; padding: 2px 8px; cursor: pointer;
+  background: linear-gradient(180deg, #efe3c9, #e3d3ae);
+  border: 1px solid #c3a874; border-radius: 2px;
+  font-family: Georgia, "Songti SC", serif; font-size: 10px; letter-spacing: 1px; color: #4a3722;
+}
+html[data-skin="spine"] #spine-toc .st-fold:hover { border-color: #a3231f; }
+html[data-skin="spine"] #spine-toc.st-closed .st-list { display: none; }
+html[data-skin="spine"] #spine-toc .st-list { display: flex; flex-direction: column; gap: 1px; }
+html[data-skin="spine"] #spine-toc .st-item {
+  display: flex; align-items: baseline; gap: 8px;
+  padding: 3px 6px 3px 4px; text-decoration: none;
+  border-left: 3px solid transparent; border-radius: 0 2px 2px 0;
+  color: #4a3722;
+}
+html[data-skin="spine"] #spine-toc .st-item:hover { background: rgba(163,35,31,.06); }
+html[data-skin="spine"] #spine-toc .st-item.st-active {
+  border-left-color: #a3231f; background: rgba(163,35,31,.08); color: #a3231f;
+}
+html[data-skin="spine"] #spine-toc .st-num {
+  font-family: Georgia, serif; font-size: 10px; letter-spacing: 1px; color: #a98b52;
+  min-width: 18px; text-align: right;
+}
+html[data-skin="spine"] #spine-toc .st-item.st-active .st-num { color: #a3231f; }
+html[data-skin="spine"] #spine-toc .st-title {
+  font-family: "Songti SC", "Noto Serif CJK SC", Georgia, serif; font-size: 14px; line-height: 1.5;
+}
+html[data-skin="spine"] #spine-toc .st-item.st-sub { padding-left: 18px; }
+html[data-skin="spine"] #spine-toc .st-item.st-sub .st-title { font-size: 12.5px; color: #6a5533; }
+/* 被目录点了名的小节，标题左侧留一道细书签（滚动定位时知道落在哪） */
+html[data-skin="spine"] .article-entry h2.spine-h,
+html[data-skin="spine"] .article-entry h3.spine-h { scroll-margin-top: 18px; }
+@media print {
+  html[data-skin="spine"] #spine-toc { display: none !important; }
+}
