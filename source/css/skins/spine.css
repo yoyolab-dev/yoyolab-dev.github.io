@@ -1026,3 +1026,16 @@ html[data-skin="spine"] .article-entry h3.spine-h { scroll-margin-top: 18px; }
 @media print {
   html[data-skin="spine"] #spine-toc { display: none !important; }
 }
+
+/* ---------- ⑱ 补丁：书脊的文章页正文是竖排（vertical-rl，⑧ 起的设计），
+   目录卡必须自己横回来——否则一张竖排卡子里排 flex，编号和标题会竖着摞成一列。
+   办成「插进书里的一张横排卡片」（像夹进书里的图书馆目录卡）。 ---------- */
+html[data-skin="spine"] #spine-toc,
+html[data-skin="spine"] #spine-toc .st-head,
+html[data-skin="spine"] #spine-toc .st-list,
+html[data-skin="spine"] #spine-toc .st-item {
+  writing-mode: horizontal-tb;
+}
+/* 竖排正文里，标题划过的是横向（x 轴），scrollspy 的 35% 线也按宽度算 */
+html[data-skin="spine"][data-spine-article] .article-entry h2.spine-h,
+html[data-skin="spine"][data-spine-article] .article-entry h3.spine-h { scroll-margin-left: 18px; scroll-margin-top: 0; }

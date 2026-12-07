@@ -1044,10 +1044,23 @@
         scrollIntoView 把标题顶到视口最顶时会落在带宽之外，线上一次没亮过；
         改成节流 scroll 里取「最后一个越过 35% 线的标题」，确定性最高） */
     var spyTimer = null;
+    /* ⑱ 补丁：书脊的文章页正文是竖排（vertical-rl），标题沿 x 轴推进而不是 y 轴——
+       35% 线要按文档方向取（竖排取 left，横排取 top），否则永远亮不起来 */
+    function axis(){
+      try { return getComputedStyle(e).writingMode === 'vertical-rl' || getComputedStyle(e).writingMode.indexOf('vertical') === 0 ? 'x' : 'y'; } catch(err) { return 'y'; }
+    }
     function spy(){
-      var line = (window.innerHeight || 600) * 0.35;
-      var cur = null;
-      hs.forEach(function(h){ if (h.getBoundingClientRect().top <= line) cur = h; });
+      var vertical = axis() === 'x';
+      var line = vertical ? ((window.innerWidth || 800) * 0.35) : ((window.innerHeight || 600) * 0.35);
+      /* 取「离 35% 线最近的那个标题」而不是「最后一个越线的」：
+         往回跳（竖排里是从右往左跳）时，越线法会一直咬住最后一节不放。 */
+      var cur = null, best = null;
+      hs.forEach(function(h){
+        var r = h.getBoundingClientRect();
+        var pos = vertical ? r.left : r.top;
+        var d = Math.abs(pos - line);
+        if (best === null || d < best) { best = d; cur = h; }
+      });
       if (!cur) return;
       var hit = links.filter(function(l){ return l.h === cur; })[0];
       if (hit) setActive(hit.a);
