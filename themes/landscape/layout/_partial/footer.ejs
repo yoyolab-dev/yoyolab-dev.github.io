@@ -958,7 +958,7 @@
      - 只在 data-skin=spine 的单篇文章页生效；正文里 h2/h3 ≥3 个才建（短文不配拥有目录）
      - #spine-toc 一张「目录卡」：编号 + 缩进两级 + 点击平滑跳到该节 + 滚动时高亮当前节
      - 折叠状态存 localStorage('miya-toc-open')，与本周在读/最近读过平行；切皮肤整块撤 */
-  var box = null, obs = null, links = [];
+  var box = null, links = [], scrollHandler = null;
   var STORE_KEY = 'miya-toc-open';
   function isSpine(){ return document.documentElement.getAttribute('data-skin') === 'spine'; }
   function entry(){ return document.querySelector('.article-entry'); }
@@ -974,7 +974,11 @@
     return Array.prototype.slice.call(entry().querySelectorAll('h2, h3'));
   }
   function teardown(){
-    if (obs) { try { obs.disconnect(); } catch(e) {} obs = null; }
+    if (scrollHandler) {
+      window.removeEventListener('scroll', scrollHandler);
+      window.removeEventListener('resize', scrollHandler);
+      scrollHandler = null;
+    }
     links = [];
     Array.prototype.slice.call(document.querySelectorAll('#spine-toc')).forEach(function(e){ e.remove(); });
   }
@@ -1035,17 +1039,27 @@
     var remembered = false;
     try { remembered = localStorage.getItem(STORE_KEY) === '0'; } catch(err) {}
     setFold(remembered);
-    /* 滚动高亮当前节（IntersectionObserver，省 scroll 监听） */
-    if ('IntersectionObserver' in window) {
-      obs = new IntersectionObserver(function(entries){
-        entries.forEach(function(en){
-          if (!en.isIntersecting) return;
-          var hit = links.filter(function(l){ return l.h === en.target; })[0];
-          if (hit) setActive(hit.a);
-        });
-      }, {rootMargin: '-10% 0px -70% 0px', threshold: 0});
-      hs.forEach(function(h){ obs.observe(h); });
+    /* 滚动高亮当前节：节标题划过视口上 35% 线就算「读到这节」
+       （先试过 IntersectionObserver + rootMargin 带宽，实测不可靠：
+        scrollIntoView 把标题顶到视口最顶时会落在带宽之外，线上一次没亮过；
+        改成节流 scroll 里取「最后一个越过 35% 线的标题」，确定性最高） */
+    var spyTimer = null;
+    function spy(){
+      var line = (window.innerHeight || 600) * 0.35;
+      var cur = null;
+      hs.forEach(function(h){ if (h.getBoundingClientRect().top <= line) cur = h; });
+      if (!cur) return;
+      var hit = links.filter(function(l){ return l.h === cur; })[0];
+      if (hit) setActive(hit.a);
     }
+    function onScroll(){
+      if (spyTimer) return;
+      spyTimer = setTimeout(function(){ spyTimer = null; spy(); }, 120);
+    }
+    scrollHandler = onScroll;
+    window.addEventListener('scroll', scrollHandler, {passive: true});
+    window.addEventListener('resize', scrollHandler, {passive: true});
+    spy();
   }
   function setActive(a){
     links.forEach(function(l){ l.a.classList.toggle('st-active', l.a === a); });
