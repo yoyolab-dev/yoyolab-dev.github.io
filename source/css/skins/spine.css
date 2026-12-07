@@ -911,3 +911,59 @@ html[data-skin="spine"] #spine-kb-hint .sk-close:hover { border-color: #a3231f; 
 @media print {
   html[data-skin="spine"] #spine-kb-hint { display: none !important; }
 }
+
+/* ============================================================
+   ⑰ 手机上把书脊摊平（≤620px）：竖排在窄屏立不住
+   桌面（>620px）完全不动：仍是 5 列竖立书脊 + nth-child 错落高度。
+   摊平三件事：① #main 单列，不再两列挤；
+                ② nth-child 的错落高度全部解锁为 auto（横排没有"立着"可言）；
+                ③ writing-mode 改横排，烫金压带从「上下」转成「左右」——书平放，带子在两边。
+   读迹带留在书口（左侧竖条）不动：JS 按 height 百分比填，换方向就废了。
+   ============================================================ */
+@media (max-width: 620px) {
+  html[data-skin="spine"] #main { column-count: 1; column-gap: 0; }
+  html[data-skin="spine"] #main article.article-type-post,
+  html[data-skin="spine"] #main article.article-type-post:nth-child(4n+1),
+  html[data-skin="spine"] #main article.article-type-post:nth-child(4n+3),
+  html[data-skin="spine"] #main article.article-type-post:nth-child(7n+2),
+  html[data-skin="spine"] .archive-article,
+  html[data-skin="spine"] .archive-article:nth-child(4n+1),
+  html[data-skin="spine"] .archive-article:nth-child(4n+3),
+  html[data-skin="spine"] .archive-article:nth-child(7n+2) {
+    height: auto !important; margin: 0 0 10px; break-inside: avoid;
+    /* 双保险：竖排时卡高本来就锁死，摊平后光靠摘要夹取不够——
+       实测浏览器里夹取规则有没吃进去的情况，卡自身再钉一个上限，卡片就不可能再长成 2391px */
+    max-height: 260px; overflow: hidden;
+  }
+  html[data-skin="spine"] #main .article-inner,
+  html[data-skin="spine"] .archive-article-inner {
+    writing-mode: horizontal-tb; height: auto; padding: 12px 14px; max-height: none;
+    background:
+      repeating-linear-gradient(45deg, rgba(255,255,255,.05) 0 3px, transparent 3px 6px),
+      repeating-linear-gradient(0deg, rgba(64,51,31,.05) 0 1px, transparent 1px 5px),
+      linear-gradient(90deg, #6d4a2a 0 6px, #7c5636 6px, #6d4a2a calc(100% - 6px), #8a6438 calc(100% - 6px));
+  }
+  html[data-skin="spine"] #main .article-title,
+  html[data-skin="spine"] .archive-article-title { font-size: 17px; line-height: 1.6; }
+  html[data-skin="spine"] #main .article-meta,
+  html[data-skin="spine"] .archive-article-date { font-size: 11px; }
+  /* 关键修正：竖排时卡高是被固定死的（172–236px），摘要靠 height:100% 自然截断；
+     摊平后 height:auto，摘要会整篇铺开（实测一张卡 2391px），必须自己夹住——只留两行。 */
+  html[data-skin="spine"] #main .article-inner .article-entry {
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+    max-height: 3.4em; overflow: hidden; margin-top: 4px;
+  }
+  /* 读迹带挪到书口左侧（仍是竖条，JS 不用改）；百分数标签在小屏上让位给 title 提示 */
+  html[data-skin="spine"] #main .article-inner .spine-readbar,
+  html[data-skin="spine"] .archive-article-inner .spine-readbar,
+  html[data-skin="spine"] .category-article-inner .spine-readbar {
+    left: 5px; right: auto; top: 12px; bottom: 14px; width: 5px; height: auto;
+  }
+  html[data-skin="spine"] .spine-readbar b { display: none; }
+  /* 手机上没键盘：快捷键小签不打扰（桌面上才出现） */
+  html[data-skin="spine"] #spine-kb-hint { display: none !important; }
+}
+/* 触屏同样不显示快捷键小签（带 hover:none 的设备没有键盘） */
+@media (hover: none) {
+  html[data-skin="spine"] #spine-kb-hint { display: none !important; }
+}

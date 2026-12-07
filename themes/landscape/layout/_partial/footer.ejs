@@ -840,12 +840,16 @@
   function titleLink(card){
     return card.querySelector('.article-title a, .archive-article-title a, .category-article-title a, .article-header a, h1 a, h2 a');
   }
+  /* ⑰ 尊重 prefers-reduced-motion：系统要求少动的时候，翻书不 smooth 滚 */
+  function reduced(){
+    try { return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch(e) { return false; }
+  }
   function focusCard(card){
     if (!card) return null;
     Array.prototype.forEach.call(document.querySelectorAll('.spine-kb-focus'), function(e){ e.classList.remove('spine-kb-focus'); });
     card.classList.add('spine-kb-focus');
     card.setAttribute('tabindex', '-1');
-    card.scrollIntoView({block: 'center', behavior: 'smooth'});
+    card.scrollIntoView({block: 'center', behavior: reduced() ? 'auto' : 'smooth'});
     return card;
   }
   function move(delta){
@@ -936,6 +940,10 @@
     if (bound) return;
     bound = true;
     document.addEventListener('keydown', onKey);
+    /* ⑰ 双保险：手机上/触屏上没有键盘，快捷键条不该出现。
+       CSS 的 display:none 之外，这里从根源上就不创建它
+       （实测 CSS 侧有没生效的情况，别再让一个绿圈圈挂在手机屏幕角上） */
+    if (window.matchMedia && window.matchMedia('(max-width: 620px), (hover: none)').matches) return;
     var remembered = false;
     try { remembered = localStorage.getItem('miya-kb-hint') === '0'; } catch(e) {}
     if (!remembered) ensureHint();
